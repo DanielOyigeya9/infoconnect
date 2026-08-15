@@ -5,98 +5,170 @@ import { admin } from "@/lib/supabase/admin";
 import { creditUser } from "@/lib/rewards";
 import { reverseReward } from "@/lib/reverseReward";
 
-/**
- * Convert a normal Base64 HMAC result into
- * TheoremReach's URL-safe Base64 format.
- */
-function toTheoremReachBase64(base64: string) {
-  return base64
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "")
-    .replace(/\n/g, "");
-}
+const PROVIDER = "TheoremReach";
 
 /**
  * Generate the TheoremReach HMAC-SHA1 signature.
  *
- * TheoremReach signs the callback URL BEFORE the hash
- * parameter is added.
+ * TheoremReach:
+ * 1. HMAC-SHA1 signs the callback URL
+ * 2. Result is Base64 encoded
+ * 3. "+" becomes "-"
+ * 4. "/" becomes "_"
+ * 5. "=" is removed
  */
 function generateTheoremReachHash(
-  secret: string,
-  url: string
-) {
+  url: string,
+  secret: string
+): string {
   const digest = crypto
     .createHmac("sha1", secret)
     .update(url, "utf8")
     .digest("base64");
 
-  return toTheoremReachBase64(digest);
+  return digest
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=/g, "");
 }
 
 /**
- * Remove the hash parameter from the incoming URL.
+ * Remove the hash parameter from the callback URL.
  *
- * TheoremReach calculates the HMAC using the callback URL
- * without the hash parameter itself.
+ * TheoremReach normally appends hash as the final parameter:
+ *
+ * ?reward=1&currency=1&user_id=123&tx_id=abc&hash=...
+ *
+ * We remove only the hash portion so the URL that is
+ * verified is the URL that existed before the hash was added.
  */
-function getUrlWithoutHash(request: NextRequest) {
-  const rawUrl = request.url;
+function getUrlWithoutHash(url: string): string {
+  const hashMarker = "&hash=";
+  const hashIndex = url.indexOf(hashMarker);
 
-  // Hash is normally the final parameter.
-  const hashAtEnd = rawUrl.replace(
-    /([?&])hash=[^&]*$/,
-    ""
-  );
-
-  if (hashAtEnd !== rawUrl) {
-    return hashAtEnd;
+  if (hashIndex !== -1) {
+    return url.substring(0, hashIndex);
   }
 
-  // Fallback in case hash isn't the final parameter.
-  return rawUrl.replace(
-    /([?&])hash=[^&]*(&)?/,
-    (match, separator, trailingAmpersand) => {
-      if (separator === "?") {
-        return trailingAmpersand ? "?" : "";
-      }
+  const firstHashMarker = "?hash=";
+  const firstHashIndex = url.indexOf(firstHashMarker);
 
-      return trailingAmpersand ? "&" : "";
-    }
+  if (firstHashIndex !== -1) {
+    return url.substring(0, firstHashIndex);
+  }
+
+  return url;
+}
+
+/**
+ * Safely parse a number.
+ */
+function parseNumber(
+  value: string | null
+): number | null {
+  if (value === null || value.trim() === "") {
+    return null;
+  }
+
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed)) {
+    return null;
+  }
+
+  return parsed;
+}
+
+/**
+ * Compare signatures safely.
+ */
+function signaturesMatch(
+  received: string,
+  expected: string
+): boolean {
+  const receivedBuffer = Buffer.from(
+    received,
+    "utf8"
+  );
+
+  const expectedBuffer = Buffer.from(
+    expected,
+    "utf8"
+  );
+
+  if (
+    receivedBuffer.length !==
+    expectedBuffer.length
+  ) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(
+    receivedBuffer,
+    expectedBuffer
   );
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(
+  request: NextRequest
+) {
   try {
+    //--------------------------------------------------
+    // Environment
+    //--------------------------------------------------
+
+    const secret =
+      process.env.THEOREMREACH_SECRET;
+
+    if (!secret) {
+      console.error(
+        "TheoremReach callback: THEOREMREACH_SECRET is not configured."
+      );
+
+      return new NextResponse(
+        "Server Configuration Error",
+        {
+          status: 500,
+        }
+      );
+    }
+
     //--------------------------------------------------
     // Read callback parameters
     //--------------------------------------------------
 
-    const searchParams = request.nextUrl.searchParams;
+    const searchParams =
+      request.nextUrl.searchParams;
 
-    const reward = searchParams.get("reward");
-    const currency = searchParams.get("currency");
+    const userId =
+      searchParams.get("user_id");
 
-    const userId = searchParams.get("user_id");
-    const txId = searchParams.get("tx_id");
+    const reward =
+      searchParams.get("reward");
 
-    const hash = searchParams.get("hash");
+    const currency =
+      searchParams.get("currency");
+
+    const transactionId =
+      searchParams.get("tx_id");
+
+    const hash =
+      searchParams.get("hash");
 
     const reversal =
-      searchParams.get("reversal") === "true";
+      searchParams.get("reversal");
 
     const debug =
-      searchParams.get("debug") === "true";
+      searchParams.get("debug");
 
     const screenout =
-      searchParams.get("screenout") === "1";
+      searchParams.get("screenout");
 
     const profiler =
-      searchParams.get("profiler") === "1";
+      searchParams.get("profiler");
 
     const offer =
-      searchParams.get("offer") === "true";
+      searchParams.get("offer");
 
     const offerName =
       searchParams.get("offer_name");
@@ -107,26 +179,22 @@ export async function GET(request: NextRequest) {
     const placementId =
       searchParams.get("placement_id");
 
-    const router =
-      searchParams.get("router") === "true";
-
     const ip =
       searchParams.get("ip");
 
+    const router =
+      searchParams.get("router");
+
+    const totalPayment =
+      searchParams.get("total_payment");
+
     //--------------------------------------------------
-    // Debug/Test callback
-    //--------------------------------------------------
-    //
-    // TheoremReach specifically says that callbacks
-    // containing debug=true must be completely ignored.
-    //
-    // We return 200 so TheoremReach knows the callback
-    // was received, but we DO NOT credit anyone.
+    // Ignore debug callbacks
     //--------------------------------------------------
 
-    if (debug) {
+    if (debug === "true") {
       console.log(
-        "TheoremReach debug callback received. Ignoring reward."
+        "TheoremReach debug callback received."
       );
 
       return new NextResponse("OK", {
@@ -140,16 +208,14 @@ export async function GET(request: NextRequest) {
 
     if (
       !userId ||
-      !txId ||
-      !reward ||
+      !transactionId ||
       !hash
     ) {
       console.error(
-        "TheoremReach Callback: Missing required parameters",
+        "TheoremReach callback: missing required parameters.",
         {
           userId,
-          txId,
-          reward,
+          transactionId,
           hasHash: Boolean(hash),
         }
       );
@@ -163,18 +229,96 @@ export async function GET(request: NextRequest) {
     }
 
     //--------------------------------------------------
-    // Validate reward amount
+    // Verify TheoremReach signature
     //--------------------------------------------------
 
-    const rewardAmount = Number(reward);
+    const callbackUrl =
+      request.url;
+
+    const urlWithoutHash =
+      getUrlWithoutHash(callbackUrl);
+
+    const expectedHash =
+      generateTheoremReachHash(
+        urlWithoutHash,
+        secret
+      );
 
     if (
-      !Number.isFinite(rewardAmount) ||
-      rewardAmount <= 0
+      !signaturesMatch(
+        hash,
+        expectedHash
+      )
     ) {
       console.error(
-        "TheoremReach Callback: Invalid reward",
-        reward
+        "TheoremReach callback: invalid signature."
+      );
+
+      return new NextResponse(
+        "Invalid Signature",
+        {
+          status: 403,
+        }
+      );
+    }
+
+    //--------------------------------------------------
+    // Handle reversal
+    //--------------------------------------------------
+
+    if (reversal === "true") {
+      console.log(
+        "TheoremReach reward reversal received.",
+        {
+          userId,
+          transactionId,
+          offerId,
+          offerName,
+        }
+      );
+
+      await reverseReward({
+        supabase: admin,
+        transactionId,
+        provider: PROVIDER,
+      });
+
+      return new NextResponse("OK", {
+        status: 200,
+      });
+    }
+
+    //--------------------------------------------------
+    // Determine USD reward
+    //--------------------------------------------------
+
+    /*
+     * TheoremReach sends:
+     *
+     * reward:
+     *     amount in your app's currency
+     *
+     * currency:
+     *     amount in USD being paid for the transaction
+     *
+     * Our current InfoConnect wallet uses dollar
+     * amounts, so currency is used for the wallet credit.
+     */
+
+    const rewardInUsd =
+      parseNumber(currency);
+
+    if (
+      rewardInUsd === null ||
+      rewardInUsd < 0
+    ) {
+      console.error(
+        "TheoremReach callback: invalid currency value.",
+        {
+          currency,
+          reward,
+          transactionId,
+        }
       );
 
       return new NextResponse(
@@ -186,128 +330,19 @@ export async function GET(request: NextRequest) {
     }
 
     //--------------------------------------------------
-    // Get TheoremReach secret
+    // Zero reward
     //--------------------------------------------------
 
-    const secret =
-      process.env.THEOREMREACH_SECRET;
-
-    if (!secret) {
-      console.error(
-        "THEOREMREACH_SECRET is not configured"
-      );
-
-      return new NextResponse(
-        "Server Configuration Error",
-        {
-          status: 500,
-        }
-      );
-    }
-
-    //--------------------------------------------------
-    // Verify TheoremReach HMAC-SHA1 signature
-    //--------------------------------------------------
-
-    const urlWithoutHash =
-      getUrlWithoutHash(request);
-
-    const expectedHash =
-      generateTheoremReachHash(
-        secret,
-        urlWithoutHash
-      );
-
-    //--------------------------------------------------
-    // Timing-safe hash comparison
-    //--------------------------------------------------
-
-    const receivedHashBuffer =
-      Buffer.from(hash, "utf8");
-
-    const expectedHashBuffer =
-      Buffer.from(expectedHash, "utf8");
-
-    if (
-      receivedHashBuffer.length !==
-      expectedHashBuffer.length
-    ) {
-      console.error(
-        "TheoremReach Callback: Invalid hash"
-      );
-
-      return new NextResponse(
-        "Invalid Signature",
-        {
-          status: 403,
-        }
-      );
-    }
-
-    const validSignature =
-      crypto.timingSafeEqual(
-        receivedHashBuffer,
-        expectedHashBuffer
-      );
-
-    if (!validSignature) {
-      console.error(
-        "TheoremReach Callback: Invalid hash",
-        {
-          userId,
-          txId,
-        }
-      );
-
-      return new NextResponse(
-        "Invalid Signature",
-        {
-          status: 403,
-        }
-      );
-    }
-
-    //--------------------------------------------------
-    // Log callback information
-    //--------------------------------------------------
-
-    console.log(
-      "TheoremReach callback verified",
-      {
-        userId,
-        txId,
-        reward: rewardAmount,
-        currency,
-        reversal,
-        screenout,
-        profiler,
-        offer,
-        offerName,
-        offerId,
-        placementId,
-        router,
-        ip,
-      }
-    );
-
-    //--------------------------------------------------
-    // Handle reversal
-    //--------------------------------------------------
-
-    if (reversal) {
+    if (rewardInUsd === 0) {
       console.log(
-        "TheoremReach reversal received",
+        "TheoremReach callback: zero reward.",
         {
           userId,
-          txId,
+          transactionId,
+          reward,
+          currency,
         }
       );
-
-      await reverseReward({
-        supabase: admin,
-        transactionId: txId,
-        provider: "TheoremReach",
-      });
 
       return new NextResponse("OK", {
         status: 200,
@@ -315,25 +350,92 @@ export async function GET(request: NextRequest) {
     }
 
     //--------------------------------------------------
-    // Credit normal reward
+    // Transaction description
     //--------------------------------------------------
 
-    await creditUser({
-      supabase: admin,
-      userId,
-      amount: rewardAmount,
-      provider: "TheoremReach",
-      transactionId: txId,
-      description: offer
-        ? offerName
-          ? `TheoremReach - ${offerName}`
-          : "TheoremReach Offer Reward"
-        : screenout
-          ? "TheoremReach Survey Screenout Reward"
-          : profiler
-            ? "TheoremReach Profiler Reward"
-            : "TheoremReach Survey Reward",
-    });
+    let description =
+      "TheoremReach Survey Reward";
+
+    if (
+      offer === "true" &&
+      offerName
+    ) {
+      description =
+        `TheoremReach Offer - ${offerName}`;
+    } else if (offerName) {
+      description =
+        `TheoremReach - ${offerName}`;
+    } else if (
+      screenout === "1"
+    ) {
+      description =
+        "TheoremReach Partial Survey Reward";
+    } else if (
+      profiler === "1"
+    ) {
+      description =
+        "TheoremReach Profiler Reward";
+    }
+
+    //--------------------------------------------------
+    // Log callback information
+    //--------------------------------------------------
+
+    console.log(
+      "TheoremReach reward callback received.",
+      {
+        userId,
+        transactionId,
+        rewardAppCurrency: reward,
+        rewardUsd: rewardInUsd,
+        screenout,
+        profiler,
+        offer,
+        offerName,
+        offerId,
+        placementId,
+        router,
+        totalPayment,
+        ip,
+      }
+    );
+
+    //--------------------------------------------------
+    // Credit wallet
+    //--------------------------------------------------
+
+    const result =
+      await creditUser({
+        supabase: admin,
+        userId,
+        amount: rewardInUsd,
+        provider: PROVIDER,
+        transactionId,
+        description,
+      });
+
+    //--------------------------------------------------
+    // Duplicate callback
+    //--------------------------------------------------
+
+    if (result.duplicate) {
+      console.log(
+        "TheoremReach duplicate transaction ignored.",
+        {
+          userId,
+          transactionId,
+        }
+      );
+    } else {
+      console.log(
+        "TheoremReach reward credited successfully.",
+        {
+          userId,
+          transactionId,
+          amount: rewardInUsd,
+        }
+      );
+    }
 
     //--------------------------------------------------
     // Success
@@ -342,10 +444,9 @@ export async function GET(request: NextRequest) {
     return new NextResponse("OK", {
       status: 200,
     });
-
   } catch (error) {
     console.error(
-      "TheoremReach Callback Error:",
+      "TheoremReach callback error:",
       error
     );
 

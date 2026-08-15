@@ -25,13 +25,16 @@ export default async function WannadsPage() {
   }
 
   const surveyWall =
-    `https://earn.wannads.com/surveywall?apiKey=${apiKey}&userId=${user.id}`;
+    `https://earn.wannads.com/surveywall?apiKey=${encodeURIComponent(
+      apiKey
+    )}&userId=${encodeURIComponent(user.id)}`;
 
   return (
-    <div className="h-[calc(100vh-80px)]">
+    <div className="h-[calc(100vh-80px)] w-full">
       <iframe
         src={surveyWall}
-        className="w-full h-full border-0"
+        title="Wannads Survey Wall"
+        className="h-full w-full border-0"
       />
     </div>
   );
