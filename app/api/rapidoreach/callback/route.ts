@@ -3,7 +3,7 @@ import crypto from "crypto";
 
 import { admin } from "@/lib/supabase/admin";
 import { creditUser } from "@/lib/rewards";
-import { reverseReward } from "@/lib/rewards/reversereward";
+import { reverseReward } from "@/lib/reverseReward";
 
 export async function GET(request: NextRequest) {
   try {
