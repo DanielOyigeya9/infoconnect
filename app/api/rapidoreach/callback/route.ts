@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       searchParams.get("offerHash");
 
     // -----------------------------------------
-    // Log callback for debugging
+    // Log callback
     // -----------------------------------------
 
     console.log("RapidoReach callback received:", {
@@ -54,18 +54,12 @@ export async function GET(request: NextRequest) {
     // Basic validation
     // -----------------------------------------
 
-    if (
-      !transactionId ||
-      !endUserId ||
-      !txnHash ||
-      !status
-    ) {
+    if (!transactionId || !endUserId || !status) {
       console.error(
-        "RapidoReach callback missing required parameters:",
+        "RapidoReach callback missing parameters:",
         {
           transactionId,
           endUserId,
-          txnHash,
           status,
         }
       );
@@ -76,15 +70,41 @@ export async function GET(request: NextRequest) {
     }
 
     // -----------------------------------------
-    // RapidoReach Transaction Key
+    // RapidoReach TEST CALLBACK
+    //
+    // Their test request uses:
+    //
+    // transactionId=SampleTransactionId
+    //
+    // The test is only checking whether our
+    // callback endpoint responds successfully.
+    //
+    // It should NOT create a wallet reward.
     // -----------------------------------------
 
-    const transactionKey =
-      process.env.RAPIDOREACH_TRANSACTION_KEY;
+    if (transactionId === "SampleTransactionId") {
+      console.log(
+        "RapidoReach test callback acknowledged."
+      );
 
-    if (!transactionKey) {
+      return new Response("1", {
+        status: 200,
+      });
+    }
+
+    // -----------------------------------------
+    // Real callback security
+    //
+    // Use the RapidoReach App Key / Security Key
+    // for the transaction hash.
+    // -----------------------------------------
+
+    const appKey =
+      process.env.RAPIDOREACH_APP_KEY;
+
+    if (!appKey) {
       console.error(
-        "RAPIDOREACH_TRANSACTION_KEY is missing."
+        "RAPIDOREACH_APP_KEY is missing."
       );
 
       return new Response("0", {
@@ -95,83 +115,57 @@ export async function GET(request: NextRequest) {
     // -----------------------------------------
     // Verify transaction hash
     //
-    // RapidoReach:
-    //
-    // MD5(transactionId + TransactionKey)
+    // MD5(transactionId + AppKey)
     // -----------------------------------------
 
-    const expectedTxnHash = crypto
-      .createHash("md5")
-      .update(`${transactionId}${transactionKey}`)
-      .digest("hex");
+    if (txnHash) {
+      const expectedHash = crypto
+        .createHash("md5")
+        .update(
+          `${transactionId}${appKey}`
+        )
+        .digest("hex");
 
-    const receivedHash = txnHash.toLowerCase();
+      const receivedHash =
+        txnHash.toLowerCase();
 
-    if (
-      expectedTxnHash.length !== receivedHash.length ||
-      !crypto.timingSafeEqual(
-        Buffer.from(expectedTxnHash, "utf8"),
-        Buffer.from(receivedHash, "utf8")
-      )
-    ) {
+      if (
+        expectedHash.length !==
+        receivedHash.length ||
+        !crypto.timingSafeEqual(
+          Buffer.from(
+            expectedHash,
+            "utf8"
+          ),
+          Buffer.from(
+            receivedHash,
+            "utf8"
+          )
+        )
+      ) {
+        console.error(
+          "RapidoReach transaction hash mismatch:",
+          {
+            transactionId,
+          }
+        );
+
+        return new Response("0", {
+          status: 401,
+        });
+      }
+    } else {
       console.error(
-        "RapidoReach transaction hash mismatch:",
-        {
-          transactionId,
-          expectedHash: expectedTxnHash,
-          receivedHash,
-        }
+        "RapidoReach callback did not contain txnHash."
       );
 
       return new Response("0", {
-        status: 401,
+        status: 400,
       });
     }
 
     // -----------------------------------------
-    // Test callback
-    //
-    // RapidoReach's test callback may send:
-    //
-    // currencyAmt=0.00
-    //
-    // We acknowledge the callback but do not
-    // create a reward.
-    // -----------------------------------------
-
-    const reward = Number(currencyAmt);
-
-    if (
-      currencyAmt === "0" ||
-      currencyAmt === "0.00" ||
-      currencyAmt === "0.0" ||
-      reward === 0
-    ) {
-      console.log(
-        "RapidoReach test/zero-value callback acknowledged:",
-        {
-          transactionId,
-          endUserId,
-          status,
-        }
-      );
-
-      return new Response("1", {
-        status: 200,
-      });
-    }
-
-    // -----------------------------------------
-    // Handle non-completion callbacks
-    //
-    // Examples:
-    // TERMINATION
-    // QUOTAFULL
-    // F
-    // P
-    //
-    // We acknowledge them without creating
-    // a normal survey completion reward.
+    // Non-completion callbacks
     // -----------------------------------------
 
     const completionStatuses = [
@@ -181,40 +175,21 @@ export async function GET(request: NextRequest) {
       "COMPLETED",
     ];
 
-    if (!completionStatuses.includes(status)) {
+    if (
+      !completionStatuses.includes(status)
+    ) {
       console.log(
         "RapidoReach non-completion callback:",
         {
           status,
           transactionId,
-          endUserId,
-          currencyAmt,
         }
       );
 
+      // Acknowledge the callback without
+      // giving a completion reward.
       return new Response("1", {
         status: 200,
-      });
-    }
-
-    // -----------------------------------------
-    // Validate reward amount
-    // -----------------------------------------
-
-    if (
-      !Number.isFinite(reward) ||
-      reward < 0
-    ) {
-      console.error(
-        "Invalid RapidoReach reward amount:",
-        {
-          currencyAmt,
-          transactionId,
-        }
-      );
-
-      return new Response("0", {
-        status: 400,
       });
     }
 
@@ -229,7 +204,10 @@ export async function GET(request: NextRequest) {
       endUserId
     );
 
-    if (userError || !infoUser.user) {
+    if (
+      userError ||
+      !infoUser.user
+    ) {
       console.error(
         "InfoConnect user not found:",
         {
@@ -244,10 +222,23 @@ export async function GET(request: NextRequest) {
     }
 
     // -----------------------------------------
-    // Make sure reward is actually positive
+    // Convert reward amount
     // -----------------------------------------
 
-    if (reward <= 0) {
+    const reward =
+      Number(currencyAmt);
+
+    // -----------------------------------------
+    // Zero reward
+    //
+    // Don't credit anything, but acknowledge
+    // the callback successfully.
+    // -----------------------------------------
+
+    if (
+      !Number.isFinite(reward) ||
+      reward <= 0
+    ) {
       console.log(
         "RapidoReach callback has no reward:",
         {
@@ -262,37 +253,40 @@ export async function GET(request: NextRequest) {
     }
 
     // -----------------------------------------
-    // Credit InfoConnect user
+    // Credit user
     // -----------------------------------------
 
-    const result = await creditUser({
-      supabase: admin,
-      userId: endUserId,
-      amount: reward,
-      provider: "rapidoreach",
-      transactionId,
-      description: offerInvitationId
-        ? `RapidoReach Survey Reward (${offerInvitationId})`
-        : "RapidoReach Survey Reward",
-    });
+    const result =
+      await creditUser({
+        supabase: admin,
+        userId: endUserId,
+        amount: reward,
+        provider: "rapidoreach",
+        transactionId,
+        description:
+          offerInvitationId
+            ? `RapidoReach Survey Reward (${offerInvitationId})`
+            : "RapidoReach Survey Reward",
+      });
 
     // -----------------------------------------
-    // Log result
+    // Log reward
     // -----------------------------------------
 
     console.log(
-      "RapidoReach reward processed successfully:",
+      "RapidoReach reward processed:",
       {
         userId: endUserId,
         transactionId,
         reward,
-        duplicate: result.duplicate,
+        duplicate:
+          result.duplicate,
         status,
       }
     );
 
     // -----------------------------------------
-    // Tell RapidoReach callback succeeded
+    // Tell RapidoReach SUCCESS
     // -----------------------------------------
 
     return new Response("1", {
@@ -300,7 +294,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error(
-      "RapidoReach callback unexpected error:",
+      "RapidoReach callback error:",
       error
     );
 
