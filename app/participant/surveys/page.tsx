@@ -7,7 +7,7 @@ const providers = [
     name: "RapidoReach",
     description: "Complete paid surveys and earn rewards.",
     href: "/participant/survey/rapidoreach",
-    logo: "/providers/rapidoreach.png",
+    logo: "/participant/survey/rapidoreach.png",
   },
   {
     name: "TheoremReach",
