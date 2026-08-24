@@ -6,21 +6,21 @@ const providers = [
   {
     name: "RapidoReach",
     description: "Complete paid surveys and earn rewards.",
-    href: "/participant/survey/rapidoreach",
-    logo: "/participant/survey/rapidoreach.png",
+    href: "/participant/surveys/rapidoreach",
+    logo: "/participant/surveys/rapidoreach.png",
   },
   {
     name: "TheoremReach",
     description:
       "Discover available surveys and earn while sharing your opinions.",
-    href: "/participant/survey/theoremreach",
+    href: "/participant/surveys/theoremreach",
     logo: "/providers/theoremreach.png",
   },
   {
     name: "Wannads",
     description:
       "Earn rewards through surveys and other earning opportunities.",
-    href: "/participant/survey/wannads",
+    href: "/participant/surveys/wannads",
     logo: "/providers/wannads.png",
   },
 ];
