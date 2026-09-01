@@ -10,8 +10,6 @@ const providers = [
 <<<<<<< HEAD
     logo: "surveys/rapidoreach.png",
 =======
-    logo: "/participant/surveys/rapidoreach.png",
->>>>>>> ce14563edbdc0d725e8533aaa4edb02cb2567f67
   },
   {
     name: "TheoremReach",
