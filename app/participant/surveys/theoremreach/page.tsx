@@ -1,51 +1,192 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import DashboardLayout from "@/components/dashboard/dashboardlayout";
+import { RefreshCw } from "lucide-react";
 
 export default function TheoremReachPage() {
+  const [iframeUrl, setIframeUrl] =
+    useState<string | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  async function loadTheoremReach() {
+    try {
+      setLoading(true);
+      setError(null);
+      setIframeUrl(null);
+
+      const response = await fetch(
+        "/api/theoremreach/entry",
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      const data =
+        await response.json();
+
+      console.log(
+        "TheoremReach entry response:",
+        {
+          status: response.status,
+          data,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error ||
+            `Request failed with status ${response.status}`
+        );
+      }
+
+      if (!data?.iframeUrl) {
+        throw new Error(
+          "TheoremReach did not return a survey URL."
+        );
+      }
+
+      setIframeUrl(
+        data.iframeUrl
+      );
+    } catch (err) {
+      console.error(
+        "TheoremReach loading error:",
+        err
+      );
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load TheoremReach surveys."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadTheoremReach();
+  }, []);
+
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl">
+    <DashboardLayout>
+      <div className="w-full max-w-7xl space-y-6">
+
+        {/* Back */}
         <Link
-          href="/surveys"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+          href="/participant/surveys"
+          className="inline-flex items-center rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900"
         >
           ← Back to surveys
         </Link>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-slate-50 p-3">
+        {/* Header */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+          <div className="flex items-center gap-4">
+
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-50 p-2 sm:h-16 sm:w-16">
+
               <img
                 src="/providers/theoremreach.png"
                 alt="TheoremReach"
-                className="max-h-12 max-w-full object-contain"
+                className="max-h-full max-w-full object-contain"
               />
+
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">
+
+              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
                 TheoremReach Surveys
               </h1>
 
               <p className="mt-1 text-sm text-slate-500">
-                Find available surveys and earn rewards through InfoConnect.
+                Complete surveys and earn rewards
+                directly into your InfoConnect wallet.
               </p>
+
             </div>
+
           </div>
 
-          <div className="mt-8 flex min-h-[400px] items-center justify-center rounded-xl bg-slate-50 p-6 text-center">
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Surveys are coming soon
-              </h2>
+        </section>
 
-              <p className="mt-2 max-w-md text-sm text-slate-500">
-                TheoremReach is being connected to InfoConnect. Your rewards
-                integration is already being prepared.
-              </p>
+        {/* Survey wall */}
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+          {loading && (
+            <div className="flex min-h-[600px] items-center justify-center p-6">
+
+              <div className="text-center">
+
+                <RefreshCw
+                  size={30}
+                  className="mx-auto animate-spin text-slate-400"
+                />
+
+                <p className="mt-4 text-sm font-medium text-slate-700">
+                  Loading TheoremReach surveys...
+                </p>
+
+              </div>
+
             </div>
-          </div>
-        </div>
+          )}
+
+          {!loading && error && (
+            <div className="flex min-h-[500px] items-center justify-center p-6 text-center">
+
+              <div className="max-w-md">
+
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Unable to load surveys
+                </h2>
+
+                <p className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={loadTheoremReach}
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+                >
+                  <RefreshCw size={16} />
+                  Try again
+                </button>
+
+              </div>
+
+            </div>
+          )}
+
+          {!loading &&
+            !error &&
+            iframeUrl && (
+              <iframe
+                src={iframeUrl}
+                title="TheoremReach Surveys"
+                className="block min-h-[900px] w-full border-0"
+                frameBorder="0"
+                scrolling="auto"
+                allow="clipboard-write"
+                sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation"
+              />
+            )}
+
+        </section>
+
       </div>
-    </main>
+    </DashboardLayout>
   );
 }

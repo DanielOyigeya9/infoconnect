@@ -1,3 +1,4 @@
+
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PaymentActions from "@/components/admin/PaymentActions";
@@ -28,11 +29,11 @@ export default async function PaymentDetailsPage({
     .eq("id", id)
     .maybeSingle();
 
-  console.log("Payment:", payment);
-  console.log("Payment Error:", paymentError);
-
   if (paymentError) {
-    console.error(paymentError);
+    console.error(
+      "Payment Error:",
+      paymentError
+    );
   }
 
   if (!payment) {
@@ -57,8 +58,28 @@ export default async function PaymentDetailsPage({
     .eq("id", payment.user_id)
     .maybeSingle();
 
-  console.log("Participant:", participant);
-  console.log("Participant Error:", participantError);
+  if (participantError) {
+    console.error(
+      "Participant Error:",
+      participantError
+    );
+  }
+
+  // -----------------------------
+  // Parse Account Details
+  // -----------------------------
+
+  let accountDetails: any = {};
+
+  try {
+    accountDetails = JSON.parse(
+      payment.account_details || "{}"
+    );
+  } catch {
+    accountDetails = {
+      raw: payment.account_details,
+    };
+  }
 
   return (
     <div className="space-y-8">
@@ -67,12 +88,12 @@ export default async function PaymentDetailsPage({
 
       <div>
 
-        <h1 className="text-4xl font-bold">
+        <h1 className="text-4xl font-bold text-slate-900">
           Payment Request
         </h1>
 
         <p className="mt-2 text-slate-500">
-          Review and process this payment request.
+          Review, verify and process this payment request.
         </p>
 
       </div>
@@ -93,22 +114,35 @@ export default async function PaymentDetailsPage({
 
             <InfoRow
               label="Name"
-              value={participant?.full_name ?? "-"}
+              value={
+                participant?.full_name ??
+                "-"
+              }
             />
 
             <InfoRow
               label="Email"
-              value={participant?.email ?? "-"}
+              value={
+                participant?.email ??
+                "-"
+              }
             />
 
             <InfoRow
               label="Country"
-              value={participant?.country ?? "-"}
+              value={
+                participant?.country ??
+                accountDetails.country ??
+                "-"
+              }
             />
 
             <InfoRow
               label="Referral Code"
-              value={participant?.referral_code ?? "-"}
+              value={
+                participant?.referral_code ??
+                "-"
+              }
             />
 
           </div>
@@ -127,29 +161,39 @@ export default async function PaymentDetailsPage({
 
             <InfoRow
               label="Amount"
-              value={`$${Number(payment.amount).toFixed(2)}`}
+              value={`$${Number(
+                payment.amount
+              ).toFixed(2)}`}
             />
 
             <InfoRow
               label="Method"
-              value={payment.method}
+              value={
+                payment.method ?? "-"
+              }
             />
 
             <InfoRow
               label="Status"
-              value={payment.status}
+              value={
+                payment.status ?? "-"
+              }
             />
 
             <InfoRow
               label="Requested"
-              value={new Date(payment.created_at).toLocaleString()}
+              value={new Date(
+                payment.created_at
+              ).toLocaleString()}
             />
 
             <InfoRow
               label="Processed"
               value={
                 payment.processed_at
-                  ? new Date(payment.processed_at).toLocaleString()
+                  ? new Date(
+                      payment.processed_at
+                    ).toLocaleString()
                   : "-"
               }
             />
@@ -160,21 +204,117 @@ export default async function PaymentDetailsPage({
 
       </div>
 
-      {/* Account Details */}
+      {/* Verification Information */}
 
       <div className="rounded-2xl border bg-white p-8 shadow-sm">
 
-        <h2 className="mb-4 text-2xl font-bold">
-          Account Details
+        <h2 className="mb-6 text-2xl font-bold">
+          Verification & Payment Details
         </h2>
 
-        <div className="rounded-xl bg-slate-50 p-6">
+        <div className="grid gap-4 md:grid-cols-2">
 
-          <pre className="whitespace-pre-wrap text-sm leading-7">
-            {payment.account_details}
-          </pre>
+          <DetailCard
+            label="Country"
+            value={
+              accountDetails.country ??
+              participant?.country ??
+              "-"
+            }
+          />
+
+          <DetailCard
+            label="Phone Number"
+            value={
+              accountDetails.phone ??
+              "-"
+            }
+          />
+
+          <DetailCard
+            label="Payment Method"
+            value={
+              accountDetails.payment_method ??
+              payment.method ??
+              "-"
+            }
+          />
+
+          {accountDetails.account_name && (
+            <DetailCard
+              label="Account Name"
+              value={accountDetails.account_name}
+            />
+          )}
+
+          {accountDetails.bank_name && (
+            <DetailCard
+              label="Bank Name"
+              value={accountDetails.bank_name}
+            />
+          )}
+
+          {accountDetails.account_number && (
+            <DetailCard
+              label="Account / Mobile Money Number"
+              value={accountDetails.account_number}
+            />
+          )}
+
+          {accountDetails.mobile_money_provider && (
+            <DetailCard
+              label="Mobile Money Provider"
+              value={
+                accountDetails.mobile_money_provider
+              }
+            />
+          )}
+
+          {accountDetails.paypal_email && (
+            <DetailCard
+              label="PayPal Email"
+              value={
+                accountDetails.paypal_email
+              }
+            />
+          )}
+
+          {accountDetails.wallet_address && (
+            <div className="rounded-xl bg-slate-50 p-5 md:col-span-2">
+
+              <p className="text-sm font-medium text-slate-500">
+                USDT Wallet Address
+              </p>
+
+              <p className="mt-2 break-all font-mono text-sm font-semibold text-slate-900">
+                {accountDetails.wallet_address}
+              </p>
+
+            </div>
+          )}
 
         </div>
+
+      </div>
+
+      {/* Verification Reminder */}
+
+      <div className="rounded-2xl border border-blue-100 bg-blue-50 p-6">
+
+        <h2 className="font-bold text-slate-900">
+          Verification
+        </h2>
+
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Contact the participant using the submitted
+          mobile number to verify the participant's country
+          and withdrawal information before approving the
+          payment.
+        </p>
+
+        <p className="mt-2 text-sm font-semibold text-blue-700">
+          Phone: {accountDetails.phone ?? "-"}
+        </p>
 
       </div>
 
@@ -184,7 +324,9 @@ export default async function PaymentDetailsPage({
         paymentId={payment.id}
         status={payment.status}
         adminNote={payment.admin_note}
-        paymentReference={payment.payment_reference}
+        paymentReference={
+          payment.payment_reference
+        }
       />
 
     </div>
@@ -201,16 +343,41 @@ function InfoRow({
   value,
 }: InfoRowProps) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-slate-50 px-5 py-4">
+    <div className="flex flex-col gap-1 rounded-xl bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
 
       <span className="font-medium text-slate-500">
         {label}
       </span>
 
-      <span className="font-semibold text-slate-900">
+      <span className="font-semibold text-slate-900 sm:text-right">
         {value}
       </span>
 
     </div>
   );
 }
+
+interface DetailCardProps {
+  label: string;
+  value: string;
+}
+
+function DetailCard({
+  label,
+  value,
+}: DetailCardProps) {
+  return (
+    <div className="rounded-xl bg-slate-50 p-5">
+
+      <p className="text-sm font-medium text-slate-500">
+        {label}
+      </p>
+
+      <p className="mt-2 break-words font-semibold text-slate-900">
+        {value}
+      </p>
+
+    </div>
+  );
+}
+

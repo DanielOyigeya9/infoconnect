@@ -1,5 +1,7 @@
+
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import WithdrawalWindowControl from "@/components/admin/WithdrawalWindowControl";
 
 export default async function PaymentsPage() {
   const supabase = await createClient();
@@ -15,7 +17,9 @@ export default async function PaymentsPage() {
       status,
       created_at
     `)
-    .order("created_at", { ascending: false });
+    .order("created_at", {
+      ascending: false,
+    });
 
   // Load participant profiles
   const { data: profiles = [] } = await supabase
@@ -26,16 +30,20 @@ export default async function PaymentsPage() {
       country
     `);
 
-  // Merge profile data into payment requests
- const rows = (payments ?? []).map((payment: any) => {
-   const participant = (profiles ?? []).find(
-      (profile: any) => profile.id === payment.user_id
+  // Merge participant data
+  const rows = (payments ?? []).map((payment: any) => {
+    const participant = (profiles ?? []).find(
+      (profile: any) =>
+        profile.id === payment.user_id
     );
 
     return {
       ...payment,
+
       participant_name:
-        participant?.full_name ?? "Unknown Participant",
+        participant?.full_name ??
+        "Unknown Participant",
+
       country:
         participant?.country ?? "-",
     };
@@ -44,9 +52,10 @@ export default async function PaymentsPage() {
   return (
     <div className="space-y-8">
 
+      {/* Header */}
       <div>
 
-        <h1 className="text-4xl font-bold">
+        <h1 className="text-4xl font-bold text-slate-900">
           Payments
         </h1>
 
@@ -56,9 +65,13 @@ export default async function PaymentsPage() {
 
       </div>
 
-      <div className="overflow-hidden rounded-2xl border bg-white shadow">
+      {/* Withdrawal Control */}
+       <WithdrawalWindowControl />
 
-        <table className="w-full">
+      {/* Payment Requests */}
+      <div className="overflow-x-auto rounded-2xl border bg-white shadow">
+
+        <table className="w-full min-w-[900px]">
 
           <thead className="bg-slate-100">
 
@@ -99,7 +112,6 @@ export default async function PaymentsPage() {
           <tbody>
 
             {rows.length === 0 && (
-
               <tr>
 
                 <td
@@ -110,25 +122,25 @@ export default async function PaymentsPage() {
                 </td>
 
               </tr>
-
             )}
+           
 
             {rows.map((payment: any) => (
 
               <tr
                 key={payment.id}
-                className="border-t hover:bg-slate-50"
+                className="border-t transition hover:bg-slate-50"
               >
 
-                <td className="px-6 py-4 font-semibold">
+                <td className="px-6 py-4 font-semibold text-slate-900">
                   {payment.participant_name}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 text-slate-600">
                   {payment.country}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 font-semibold">
                   ${Number(payment.amount).toFixed(2)}
                 </td>
 
@@ -139,32 +151,32 @@ export default async function PaymentsPage() {
                 <td className="px-6 py-4">
 
                   <span
-                    className={`rounded-full px-3 py-1 text-sm font-medium
-                      ${
-                        payment.status === "pending"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : payment.status === "approved"
-                          ? "bg-blue-100 text-blue-700"
-                          : payment.status === "paid"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
-                      }
-                    `}
+                    className={`rounded-full px-3 py-1 text-sm font-medium ${
+                      payment.status === "pending"
+                        ? "bg-yellow-100 text-yellow-700"
+                        : payment.status === "approved"
+                        ? "bg-blue-100 text-blue-700"
+                        : payment.status === "paid"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
                   >
                     {payment.status}
                   </span>
 
                 </td>
 
-                <td className="px-6 py-4">
-                  {new Date(payment.created_at).toLocaleDateString()}
+                <td className="px-6 py-4 text-slate-600">
+                  {new Date(
+                    payment.created_at
+                  ).toLocaleString()}
                 </td>
 
                 <td className="px-6 py-4 text-right">
 
                   <Link
                     href={`/admin/payments/${payment.id}`}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                    className="inline-flex rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
                   >
                     View
                   </Link>
@@ -184,3 +196,4 @@ export default async function PaymentsPage() {
     </div>
   );
 }
+
