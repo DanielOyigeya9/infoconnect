@@ -34,7 +34,7 @@ export default function SurveyForm() {
         estimated_minutes: minutes,
         status,
         created_by: user?.id,
-        provider: "infoconnect",
+        provider: "OPINIX",
       });
 
     setLoading(false);

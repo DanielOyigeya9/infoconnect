@@ -108,7 +108,7 @@ export default function AdminSidebar({
           <div>
 
             <h1 className="text-3xl font-bold text-blue-400">
-              InfoConnect
+              OPINIX
             </h1>
 
             <p className="mt-1 text-sm text-slate-400">

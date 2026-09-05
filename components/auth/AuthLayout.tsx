@@ -36,7 +36,7 @@ export default function AuthLayout({
           <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">
             Join people around the world completing surveys,
             earning rewards, and getting paid securely with
-            InfoConnect.
+            OPINIX.
           </p>
 
           {/* Fake Dashboard Preview */}

@@ -100,7 +100,7 @@ export default function RapidoReachPage() {
 
               <p className="mt-1 text-sm text-slate-500">
                 Complete surveys and earn rewards directly
-                into your InfoConnect wallet.
+                into your OPINIX wallet.
               </p>
             </div>
 

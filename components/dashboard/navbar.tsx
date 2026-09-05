@@ -5,7 +5,7 @@ export default function Navbar() {
 
         <div>
           <h1 className="text-2xl font-bold text-blue-600">
-            InfoConnect
+            OPINIX
           </h1>
 
           <p className="text-gray-500 text-sm">

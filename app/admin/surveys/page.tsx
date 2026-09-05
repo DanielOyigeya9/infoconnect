@@ -20,7 +20,7 @@ export default async function SurveysPage() {
           </h1>
 
           <p className="text-slate-500 mt-2">
-            Manage all InfoConnect surveys.
+            Manage all OPINIX surveys.
           </p>
         </div>
 

@@ -40,7 +40,7 @@ export async function GET() {
 
     /*
      * Get the currently authenticated
-     * InfoConnect participant.
+     * OPINIX participant.
      */
     const {
       data: { user },
@@ -73,7 +73,7 @@ export async function GET() {
     }
 
     /*
-     * This is the real InfoConnect/Supabase
+     * This is the real OPINIX/Supabase
      * participant UUID.
      */
     const userId = user.id;

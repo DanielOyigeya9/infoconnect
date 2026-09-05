@@ -55,7 +55,7 @@ export default async function ParticipantsPage() {
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Manage every participant on InfoConnect.
+            Manage every participant on OPINIX.
           </p>
         </div>
 

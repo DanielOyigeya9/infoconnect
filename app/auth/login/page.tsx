@@ -48,7 +48,7 @@ setTimeout(() => {
     <AuthLayout>
       <AuthCard
         title="Welcome Back 👋"
-        subtitle="Login to continue earning rewards with InfoConnect."
+        subtitle="Login to continue earning rewards with OPINIX."
       >
         <form onSubmit={handleLogin} className="space-y-5">
 

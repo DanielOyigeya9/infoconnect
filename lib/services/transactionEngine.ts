@@ -122,7 +122,7 @@ export async function recordReferralBonus(
 
     type: "referral_bonus",
 
-    source: "InfoConnect",
+    source: "OPINIX",
 
     description: "Referral Bonus",
   });
@@ -164,7 +164,7 @@ export async function recordBonus(
 
     type: "bonus",
 
-    source: "InfoConnect",
+    source: "OPINIX",
 
     description,
   });
@@ -185,7 +185,7 @@ export async function recordRefund(
 
     type: "refund",
 
-    source: "InfoConnect",
+    source: "OPINIX",
 
     description: reason,
   });

@@ -29,7 +29,7 @@ export default function Navbar({
           href="/"
           className="text-2xl font-bold text-blue-600"
         >
-          InfoConnect
+          OPINIX
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">

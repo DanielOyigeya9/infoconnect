@@ -83,7 +83,7 @@ export default function CTA({
               </Link>
 
               <Link
-                href="mailto:hello@infoconnect.com"
+                href="mailto:hello@OPINIX.com"
                 className="rounded-xl border border-white px-6 py-3 font-semibold text-white transition hover:bg-white/10"
               >
                 Send Email

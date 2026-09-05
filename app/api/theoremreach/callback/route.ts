@@ -301,7 +301,7 @@ export async function GET(
      * currency:
      *     amount in USD being paid for the transaction
      *
-     * Our current InfoConnect wallet uses dollar
+     * Our current OPINIX wallet uses dollar
      * amounts, so currency is used for the wallet credit.
      */
 

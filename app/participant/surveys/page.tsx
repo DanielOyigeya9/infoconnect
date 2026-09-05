@@ -7,11 +7,7 @@ const providers = [
     name: "RapidoReach",
     description: "Complete paid surveys and earn rewards.",
     href: "/participant/surveys/rapidoreach",
-<<<<<<< HEAD
-    logo: "surveys/rapidoreach.png",
-=======
-    logo: "/participant/surveys/rapidoreach.png",
->>>>>>> ce14563edbdc0d725e8533aaa4edb02cb2567f67
+    logo: "/providers/rapidoreach.png",
   },
   {
     name: "TheoremReach",
@@ -41,7 +37,7 @@ export default function SurveysPage() {
 
           <p className="mt-3 max-w-2xl text-sm text-slate-500 sm:text-base">
             Choose from our survey partners or complete surveys directly
-            through InfoConnect. More earning opportunities will be added
+            through OPINIX. More earning opportunities will be added
             over time.
           </p>
         </div>
@@ -67,13 +63,13 @@ export default function SurveysPage() {
                 className="group block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md active:scale-[0.99]"
               >
                 {/* Provider logo */}
-                <div className="flex h-28 items-center justify-center rounded-xl bg-slate-50 p-5">
-                  <img
-                    src={provider.logo}
-                    alt={`${provider.name} logo`}
-                    className="max-h-16 w-auto max-w-[180px] object-contain"
-                  />
-                </div>
+               <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-4 sm:h-48">
+  <img
+    src={provider.logo}
+    alt={`${provider.name} logo`}
+    className="h-full w-full object-contain"
+  />
+</div>
 
                 {/* Provider information */}
                 <div className="mt-5">
@@ -101,16 +97,16 @@ export default function SurveysPage() {
           </div>
         </section>
 
-        {/* InfoConnect's own surveys */}
+        {/* OPINIX's own surveys */}
         <section>
           <div className="border-t border-slate-200 pt-8">
             <div className="mb-5">
               <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
-                InfoConnect Surveys
+                OPINIX Surveys
               </h2>
 
               <p className="mt-1 text-sm text-slate-500">
-                Surveys created and provided directly through InfoConnect.
+                Surveys created and provided directly through OPINIX.
               </p>
             </div>
 

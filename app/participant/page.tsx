@@ -350,7 +350,7 @@ export default function ParticipantDashboard() {
               </h2>
 
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                Withdrawals are opened by the InfoConnect
+                Withdrawals are opened by the OPINIX
                 team during the monthly withdrawal period.
                 The withdrawal window remains open for one hour.
               </p>

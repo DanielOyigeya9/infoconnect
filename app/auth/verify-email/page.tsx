@@ -34,7 +34,7 @@ function VerifyEmailContent() {
 
         <p className="leading-7 text-slate-600">
           Click the verification link in your inbox to activate your
-          InfoConnect account.
+          OPINIX account.
         </p>
 
         <div className="space-y-3">

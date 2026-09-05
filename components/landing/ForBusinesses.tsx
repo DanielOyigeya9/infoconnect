@@ -58,7 +58,7 @@ export default function ForBusinesses() {
 
           <p className="mt-6 text-lg leading-8 text-slate-600">
             Whether you're a startup, researcher, organization,
-            or growing business, InfoConnect helps you collect
+            or growing business, OPINIX helps you collect
             high-quality survey responses from verified participants
             across the globe.
           </p>

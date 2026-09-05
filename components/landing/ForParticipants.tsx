@@ -22,7 +22,7 @@ const benefits = [
   {
     title: "Join From Anywhere",
     description:
-      "InfoConnect is open to participants worldwide, allowing you to earn regardless of where you live.",
+      "OPINIX is open to participants worldwide, allowing you to earn regardless of where you live.",
     icon: Globe2,
   },
   {

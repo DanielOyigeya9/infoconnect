@@ -1,13 +1,13 @@
 const faqs = [
   {
-    question: "What is InfoConnect?",
+    question: "What is OPINIX?",
     answer:
-      "InfoConnect is a platform that connects businesses, researchers, and organizations with participants willing to complete surveys and provide valuable insights.",
+      "OPINIX is a platform that connects businesses, researchers, and organizations with participants willing to complete surveys and provide valuable insights.",
   },
   {
-    question: "Who can join InfoConnect?",
+    question: "Who can join OPINIX?",
     answer:
-      "Anyone aged 18 or above can create a participant account. InfoConnect is available to participants from countries around the world.",
+      "Anyone aged 18 or above can create a participant account. OPINIX is available to participants from countries around the world.",
   },
   {
     question: "How do participants earn rewards?",
@@ -20,14 +20,14 @@ const faqs = [
       "Participants can request withdrawals directly from their wallet. Requests are reviewed by our team before payment is processed through the selected payment method.",
   },
   {
-    question: "How do businesses use InfoConnect?",
+    question: "How do businesses use OPINIX?",
     answer:
       "Businesses submit survey requests, specify their target audience, and receive organized survey responses after participants complete the survey.",
   },
   {
-    question: "What types of organizations can use InfoConnect?",
+    question: "What types of organizations can use OPINIX?",
     answer:
-      "InfoConnect is suitable for startups, businesses, researchers, universities, NGOs, nonprofits, and government organizations looking to collect survey responses.",
+      "OPINIX is suitable for startups, businesses, researchers, universities, NGOs, nonprofits, and government organizations looking to collect survey responses.",
   },
   {
     question: "How are participants matched with surveys?",
@@ -60,7 +60,7 @@ export default function FAQ() {
           </h2>
 
           <p className="mt-6 text-lg text-slate-600">
-            Everything you need to know about InfoConnect.
+            Everything you need to know about OPINIX.
           </p>
 
         </div>

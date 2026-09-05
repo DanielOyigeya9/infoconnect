@@ -253,7 +253,7 @@ export default function WithdrawalWindowStatus() {
             <>
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 Withdrawals are currently closed.
-                The InfoConnect team will open the
+                The OPINIX team will open the
                 withdrawal window during the scheduled
                 withdrawal period.
               </p>

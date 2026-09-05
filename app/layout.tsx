@@ -15,14 +15,43 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "InfoConnect",
-    template: "%s | InfoConnect",
+    default: "OPINIX",
+    template: "%s | OPINIX",
   },
 
   description:
     "Connect with businesses, complete surveys, and earn rewards worldwide.",
 
-  applicationName: "InfoConnect",
+    keywords: [
+    "Opinix",
+    "paid surveys",
+    "earn rewards",
+    "online surveys",
+    "survey rewards",
+    "make money online",
+    "crypto rewards",
+  ],
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+
+  openGraph: {
+    title: "Opinix – Share Opinions, Earn Rewards",
+    description:
+      "Share your opinions through surveys and earn rewards with Opinix.",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Opinix – Share Opinions, Earn Rewards",
+    description:
+      "Share your opinions through surveys and earn rewards with Opinix.",
+  },
+
+  applicationName: "OPINIX",
 };
 
 export default function RootLayout({

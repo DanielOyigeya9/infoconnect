@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="lg:col-span-2">
 
             <h2 className="text-3xl font-bold text-blue-400">
-              InfoConnect
+              OPINIX
             </h2>
 
             <p className="mt-6 max-w-md leading-8 text-slate-400">
@@ -116,7 +116,7 @@ export default function Footer() {
                   href="/auth/signup?role=participant"
                   className="hover:text-white"
                 >
-                  Join InfoConnect
+                  Join OPINIX
                 </Link>
 
               </li>
@@ -180,7 +180,7 @@ export default function Footer() {
 
             <p className="text-sm text-slate-500">
 
-              © {new Date().getFullYear()} InfoConnect.
+              © {new Date().getFullYear()} OPINIX.
               All rights reserved.
 
             </p>

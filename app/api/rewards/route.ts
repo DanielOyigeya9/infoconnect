@@ -85,7 +85,7 @@ if (transactionError) {
         user_id: userId,
         title: "Reward Received",
         message: `You earned $${amount} from ${
-          source ?? "InfoConnect"
+          source ?? "OPINIX"
         }.`,
       });
 

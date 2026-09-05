@@ -17,7 +17,7 @@ export default function TermsPage() {
 
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
               These terms explain the rules and conditions that apply when
-              using InfoConnect.
+              using OPINIX.
             </p>
 
             <p className="mt-5 text-sm text-slate-500">
@@ -43,13 +43,13 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  By accessing or using InfoConnect, you agree to be bound by
+                  By accessing or using OPINIX, you agree to be bound by
                   these Terms of Service and our Privacy Policy.
                 </p>
 
                 <p className="mt-4">
                   If you do not agree with these terms, you should not use
-                  InfoConnect.
+                  OPINIX.
                 </p>
               </section>
 
@@ -66,7 +66,7 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   Unless otherwise permitted by applicable law and expressly
-                  stated by InfoConnect, participants must be at least 18
+                  stated by OPINIX, participants must be at least 18
                   years old.
                 </p>
               </section>
@@ -84,7 +84,7 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   You may not create multiple participant accounts unless
-                  expressly authorized by InfoConnect.
+                  expressly authorized by OPINIX.
                 </p>
               </section>
 
@@ -133,7 +133,7 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect may provide surveys created by InfoConnect or
+                  OPINIX may provide surveys created by OPINIX or
                   made available through third-party research providers.
                 </p>
 
@@ -175,7 +175,7 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   Withdrawal requests are subject to the withdrawal rules
-                  displayed on the InfoConnect platform.
+                  displayed on the OPINIX platform.
                 </p>
 
                 <p className="mt-4">
@@ -185,7 +185,7 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   Withdrawals may only be submitted during an active
-                  withdrawal window when InfoConnect has enabled withdrawals.
+                  withdrawal window when OPINIX has enabled withdrawals.
                 </p>
 
                 <p className="mt-4">
@@ -206,7 +206,7 @@ export default function TermsPage() {
                 </p>
 
                 <p className="mt-4">
-                  InfoConnect is not responsible for payment delays or losses
+                  OPINIX is not responsible for payment delays or losses
                   caused by incorrect account information supplied by a
                   participant.
                 </p>
@@ -236,14 +236,14 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect may link to or integrate with third-party
+                  OPINIX may link to or integrate with third-party
                   services, including survey providers and payment
                   providers.
                 </p>
 
                 <p className="mt-4">
                   Third-party services may have their own terms and privacy
-                  policies. InfoConnect is not responsible for the policies,
+                  policies. OPINIX is not responsible for the policies,
                   availability, or practices of third-party services.
                 </p>
               </section>
@@ -254,14 +254,14 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  The InfoConnect platform, branding, design, software,
-                  content, and other materials provided by InfoConnect are
+                  The OPINIX platform, branding, design, software,
+                  content, and other materials provided by OPINIX are
                   protected by applicable intellectual-property laws.
                 </p>
 
                 <p className="mt-4">
                   You may not reproduce, modify, distribute, or commercially
-                  exploit InfoConnect materials without authorization.
+                  exploit OPINIX materials without authorization.
                 </p>
               </section>
 
@@ -271,7 +271,7 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  We aim to keep InfoConnect available and reliable but do
+                  We aim to keep OPINIX available and reliable but do
                   not guarantee uninterrupted access.
                 </p>
 
@@ -289,7 +289,7 @@ export default function TermsPage() {
                 </h2>
 
                 <p className="mt-4">
-                  To the extent permitted by applicable law, InfoConnect will
+                  To the extent permitted by applicable law, OPINIX will
                   not be responsible for losses arising from misuse of the
                   platform, inaccurate information supplied by users,
                   third-party services, or interruptions outside our
@@ -309,7 +309,7 @@ export default function TermsPage() {
                 </p>
 
                 <p className="mt-4">
-                  Continued use of InfoConnect after changes take effect
+                  Continued use of OPINIX after changes take effect
                   constitutes acceptance of the updated terms to the extent
                   permitted by applicable law.
                 </p>
@@ -322,12 +322,12 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   If you have questions about these Terms of Service, you can
-                  contact InfoConnect at:
+                  contact OPINIX at:
                 </p>
 
                 <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5">
                   <p className="font-semibold text-slate-900">
-                    InfoConnect
+                    OPINIX
                   </p>
 
                   <a
@@ -347,7 +347,7 @@ export default function TermsPage() {
             <div className="sticky top-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
               <p className="text-sm font-semibold text-slate-900">
-                InfoConnect Legal
+                OPINIX Legal
               </p>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">
@@ -373,7 +373,7 @@ export default function TermsPage() {
                   href="mailto:oyigeyadan@gmail.com"
                   className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:text-blue-800"
                 >
-                  Contact InfoConnect →
+                  Contact OPINIX →
                 </a>
               </div>
 

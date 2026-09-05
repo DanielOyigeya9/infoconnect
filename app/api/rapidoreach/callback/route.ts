@@ -423,7 +423,7 @@ export async function GET(
     }
 
     // -----------------------------------------
-    // Find InfoConnect user
+    // Find OPINIX user
     // -----------------------------------------
 
     const {
@@ -439,7 +439,7 @@ export async function GET(
       !infoUser.user
     ) {
       console.error(
-        "InfoConnect user not found:",
+        "OPINIX user not found:",
         {
           endUserId,
           userError,

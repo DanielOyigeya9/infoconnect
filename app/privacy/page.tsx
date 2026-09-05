@@ -15,7 +15,7 @@ export default function PrivacyPage() {
 
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
               We value your privacy and want you to understand how
-              InfoConnect collects, uses, shares, and protects your
+              OPINIX collects, uses, shares, and protects your
               information.
             </p>
 
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect ("InfoConnect", "we", "us", or "our") operates
+                  OPINIX ("OPINIX", "we", "us", or "our") operates
                   an online platform that connects participants with surveys,
                   research opportunities, and other earning opportunities.
                 </p>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
                 </p>
 
                 <p className="mt-4">
-                  By using InfoConnect, you acknowledge that you have read
+                  By using OPINIX, you acknowledge that you have read
                   and understood this Privacy Policy.
                 </p>
               </section>
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  Depending on how you use InfoConnect, we may collect the
+                  Depending on how you use OPINIX, we may collect the
                   following categories of information:
                 </p>
 
@@ -149,7 +149,7 @@ export default function PrivacyPage() {
                   We may collect information directly from you, automatically
                   when you use our services, and through third-party survey
                   and research providers that operate surveys through
-                  InfoConnect.
+                  OPINIX.
                 </p>
 
                 <p className="mt-4">
@@ -171,7 +171,7 @@ export default function PrivacyPage() {
                 </p>
 
                 <ul className="mt-4 list-disc space-y-2 pl-5">
-                  <li>Creating and managing your InfoConnect account.</li>
+                  <li>Creating and managing your OPINIX account.</li>
                   <li>Providing surveys and research opportunities.</li>
                   <li>Matching participants with appropriate opportunities.</li>
                   <li>Tracking survey participation and rewards.</li>
@@ -242,7 +242,7 @@ export default function PrivacyPage() {
                   We do not sell your personal information as a standalone
                   product. We may share information with trusted service
                   providers and partners when necessary to operate
-                  InfoConnect.
+                  OPINIX.
                 </p>
 
                 <p className="mt-4">
@@ -267,7 +267,7 @@ export default function PrivacyPage() {
                 <p className="mt-4">
                   We may also disclose information where required by law,
                   legal process, court order, or to protect the rights,
-                  safety, and security of InfoConnect, our users, or others.
+                  safety, and security of OPINIX, our users, or others.
                 </p>
               </section>
 
@@ -278,7 +278,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect may integrate third-party survey providers,
+                  OPINIX may integrate third-party survey providers,
                   including TheoremReach and other research platforms.
                 </p>
 
@@ -308,7 +308,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect and our service providers may process
+                  OPINIX and our service providers may process
                   information in countries other than the country in which
                   you live.
                 </p>
@@ -502,7 +502,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect may use cookies, local storage, and similar
+                  OPINIX may use cookies, local storage, and similar
                   technologies to maintain sessions, remember preferences,
                   improve security, and understand how our services are used.
                 </p>
@@ -520,7 +520,7 @@ export default function PrivacyPage() {
                 </h2>
 
                 <p className="mt-4">
-                  InfoConnect is intended for users who meet the minimum age
+                  OPINIX is intended for users who meet the minimum age
                   requirements described in our Terms of Service. We do not
                   knowingly collect personal information from children in
                   violation of applicable law.
@@ -558,7 +558,7 @@ export default function PrivacyPage() {
 
                 <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5">
                   <p className="font-semibold text-slate-900">
-                    InfoConnect
+                    OPINIX
                   </p>
 
                   <p className="mt-2 text-sm text-slate-600">

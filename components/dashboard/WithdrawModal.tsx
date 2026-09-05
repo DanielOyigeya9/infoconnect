@@ -8,7 +8,7 @@ import {
   Phone,
   ShieldCheck,
   AlertCircle,
-  CreditCard,
+  Wallet,
   Clock3,
 } from "lucide-react";
 
@@ -39,13 +39,6 @@ const countries = [
   { name: "Other", code: "" },
 ];
 
-const paymentMethods = [
-  "Bank Transfer",
-  "Mobile Money",
-  "PayPal",
-  "USDT",
-];
-
 export default function WithdrawModal({
   balance,
   onClose,
@@ -56,33 +49,20 @@ export default function WithdrawModal({
   const [country, setCountry] = useState("Nigeria");
   const [phone, setPhone] = useState("");
 
-  const [method, setMethod] = useState("Bank Transfer");
-
-  const [accountName, setAccountName] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
-  const [bankName, setBankName] = useState("");
-
-  const [mobileMoneyProvider, setMobileMoneyProvider] =
-    useState("");
-
-  const [paypalEmail, setPaypalEmail] = useState("");
   const [walletAddress, setWalletAddress] = useState("");
 
   const [loading, setLoading] = useState(false);
 
-  const [withdrawalsOpen, setWithdrawalsOpen] =
-    useState(false);
+  const [withdrawalsOpen, setWithdrawalsOpen] = useState(false);
 
-  const [checkingWindow, setCheckingWindow] =
-    useState(true);
+  const [checkingWindow, setCheckingWindow] = useState(true);
 
   const [windowClosesAt, setWindowClosesAt] =
     useState<string | null>(null);
 
   const selectedCountry =
-    countries.find(
-      (item) => item.name === country
-    ) ?? countries[0];
+    countries.find((item) => item.name === country) ??
+    countries[0];
 
   const numericAmount = Number(amount);
 
@@ -98,9 +78,7 @@ export default function WithdrawModal({
 
       const { data, error } = await supabase
         .from("withdrawal_settings")
-        .select(
-          "id, is_open, opens_at, closes_at"
-        )
+        .select("id, is_open, opens_at, closes_at")
         .eq("id", 1)
         .maybeSingle();
 
@@ -223,14 +201,30 @@ export default function WithdrawModal({
 
   /*
    * ============================================
-   * EMAIL
+   * WALLET ADDRESS VALIDATION
    * ============================================
    */
 
-  function validateEmail(email: string) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-      email
-    );
+  function validateWalletAddress() {
+    const address = walletAddress.trim();
+
+    if (!address) {
+      toast.error(
+        "Enter your USDT wallet address."
+      );
+
+      return false;
+    }
+
+    if (address.length < 20) {
+      toast.error(
+        "The wallet address appears to be invalid."
+      );
+
+      return false;
+    }
+
+    return true;
   }
 
   /*
@@ -313,92 +307,8 @@ export default function WithdrawModal({
       return false;
     }
 
-    if (!method) {
-      toast.error(
-        "Select a payment method."
-      );
-
+    if (!validateWalletAddress()) {
       return false;
-    }
-
-    if (method === "Bank Transfer") {
-      if (!accountName.trim()) {
-        toast.error(
-          "Enter your account name."
-        );
-
-        return false;
-      }
-
-      if (!accountNumber.trim()) {
-        toast.error(
-          "Enter your account number."
-        );
-
-        return false;
-      }
-
-      if (!bankName.trim()) {
-        toast.error(
-          "Enter your bank name."
-        );
-
-        return false;
-      }
-    }
-
-    if (method === "Mobile Money") {
-      if (!accountName.trim()) {
-        toast.error(
-          "Enter the account holder name."
-        );
-
-        return false;
-      }
-
-      if (!mobileMoneyProvider.trim()) {
-        toast.error(
-          "Enter your mobile money provider."
-        );
-
-        return false;
-      }
-
-      if (!accountNumber.trim()) {
-        toast.error(
-          "Enter your mobile money number."
-        );
-
-        return false;
-      }
-    }
-
-    if (method === "PayPal") {
-      if (!paypalEmail.trim()) {
-        toast.error(
-          "Enter your PayPal email."
-        );
-
-        return false;
-      }
-
-      if (!validateEmail(paypalEmail)) {
-        toast.error(
-          "Enter a valid PayPal email."
-        );
-
-        return false;
-      }
-    }
-
-    if (method === "USDT") {
-      if (!walletAddress.trim()) {
-        toast.error(
-          "Enter your USDT wallet address."
-        );
-
-        return false;
-      }
     }
 
     return true;
@@ -416,39 +326,12 @@ export default function WithdrawModal({
       country_code: selectedCountry.code,
       phone: getFullPhoneNumber(),
 
-      payment_method: method,
+      payment_method: "USDT",
 
-      account_name:
-        method === "Bank Transfer" ||
-        method === "Mobile Money"
-          ? accountName.trim()
-          : null,
-
-      bank_name:
-        method === "Bank Transfer"
-          ? bankName.trim()
-          : null,
-
-      account_number:
-        method === "Bank Transfer" ||
-        method === "Mobile Money"
-          ? accountNumber.trim()
-          : null,
-
-      mobile_money_provider:
-        method === "Mobile Money"
-          ? mobileMoneyProvider.trim()
-          : null,
-
-      paypal_email:
-        method === "PayPal"
-          ? paypalEmail.trim()
-          : null,
+      cryptocurrency: "USDT",
 
       wallet_address:
-        method === "USDT"
-          ? walletAddress.trim()
-          : null,
+        walletAddress.trim(),
     };
 
     return JSON.stringify(details);
@@ -477,9 +360,7 @@ export default function WithdrawModal({
        */
 
       const {
-        data: {
-          user,
-        },
+        data: { user },
         error: authError,
       } = await supabase.auth.getUser();
 
@@ -521,17 +402,17 @@ export default function WithdrawModal({
       }
 
       /*
-       * Build payment information.
+       * Build crypto payment information.
        */
 
       const accountDetails =
         buildAccountDetails();
 
       console.log(
-        "Submitting withdrawal:",
+        "Submitting crypto withdrawal:",
         {
           amount: numericAmount,
-          method,
+          method: "USDT",
           userId: user.id,
         }
       );
@@ -547,7 +428,7 @@ export default function WithdrawModal({
         "request_withdrawal",
         {
           p_amount: numericAmount,
-          p_method: method,
+          p_method: "USDT",
           p_account_details:
             accountDetails,
         }
@@ -580,7 +461,7 @@ export default function WithdrawModal({
        */
 
       toast.success(
-        "Withdrawal request submitted successfully."
+        "Crypto withdrawal request submitted successfully."
       );
 
       onSuccess();
@@ -590,9 +471,7 @@ export default function WithdrawModal({
         error
       );
 
-      if (
-        error instanceof Error
-      ) {
+      if (error instanceof Error) {
         toast.error(error.message);
       } else {
         toast.error(
@@ -640,8 +519,7 @@ export default function WithdrawModal({
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Enter your payment and verification
-              information.
+              Withdraw your earnings using cryptocurrency.
             </p>
           </div>
 
@@ -691,13 +569,10 @@ export default function WithdrawModal({
                     The withdrawal window closes at{" "}
                     {new Date(
                       windowClosesAt
-                    ).toLocaleTimeString(
-                      [],
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }
-                    )}
+                    ).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                     .
                   </p>
                 )}
@@ -728,6 +603,30 @@ export default function WithdrawModal({
           <p className="mt-2 text-xs text-slate-400">
             Minimum withdrawal: $10.00
           </p>
+        </div>
+
+        {/* Crypto Information */}
+
+        <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+          <div className="flex items-start gap-3">
+            <Wallet
+              size={20}
+              className="mt-0.5 shrink-0 text-blue-600"
+            />
+
+            <div>
+              <p className="text-sm font-semibold text-slate-900">
+                Crypto withdrawals only
+              </p>
+
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                OPINIX currently supports
+                withdrawals in USDT only. Make sure
+                your wallet address is correct before
+                submitting your request.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Verification */}
@@ -878,273 +777,66 @@ export default function WithdrawModal({
             </p>
           </div>
 
-          {/* Payment Method */}
+          {/* Cryptocurrency */}
 
           <div>
             <label
-              htmlFor="withdrawal-method"
+              htmlFor="withdrawal-crypto"
               className="mb-2 block text-sm font-semibold text-slate-700"
             >
-              Payment Method
+              Cryptocurrency
             </label>
 
-            <div className="relative">
-              <CreditCard
-                size={17}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+                <span className="text-sm font-bold text-slate-700">
+                  ₮
+                </span>
+              </div>
 
-              <select
-                id="withdrawal-method"
-                value={method}
-                disabled={loading}
-                onChange={(event) => {
-                  setMethod(
-                    event.target.value
-                  );
+              <div>
+                <p className="text-sm font-semibold text-slate-900">
+                  USDT
+                </p>
 
-                  setAccountName("");
-                  setAccountNumber("");
-                  setBankName("");
-                  setMobileMoneyProvider("");
-                  setPaypalEmail("");
-                  setWalletAddress("");
-                }}
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-              >
-                {paymentMethods.map(
-                  (item) => (
-                    <option
-                      key={item}
-                      value={item}
-                    >
-                      {item}
-                    </option>
-                  )
-                )}
-              </select>
+                <p className="text-xs text-slate-500">
+                  Tether USD
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Bank Transfer */}
+          {/* Wallet Address */}
 
-          {method === "Bank Transfer" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-semibold text-slate-900">
-                Bank Account Details
-              </p>
+          <div>
+            <label
+              htmlFor="wallet-address"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              USDT Wallet Address
+            </label>
 
-              <div>
-                <label
-                  htmlFor="account-name"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Account Name
-                </label>
+            <textarea
+              id="wallet-address"
+              value={walletAddress}
+              disabled={loading}
+              onChange={(event) =>
+                setWalletAddress(
+                  event.target.value
+                )
+              }
+              className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+              rows={3}
+              placeholder="Enter your USDT wallet address"
+            />
 
-                <input
-                  id="account-name"
-                  type="text"
-                  value={accountName}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setAccountName(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="Full name on your bank account"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="bank-name"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Bank Name
-                </label>
-
-                <input
-                  id="bank-name"
-                  type="text"
-                  value={bankName}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setBankName(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="Your bank name"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="account-number"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Account Number
-                </label>
-
-                <input
-                  id="account-number"
-                  type="text"
-                  inputMode="numeric"
-                  value={accountNumber}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setAccountNumber(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="Account number"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Mobile Money */}
-
-          {method === "Mobile Money" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-sm font-semibold text-slate-900">
-                Mobile Money Details
-              </p>
-
-              <div>
-                <label
-                  htmlFor="mobile-money-name"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Account Holder Name
-                </label>
-
-                <input
-                  id="mobile-money-name"
-                  type="text"
-                  value={accountName}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setAccountName(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="Account holder name"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="mobile-money-provider"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Mobile Money Provider
-                </label>
-
-                <input
-                  id="mobile-money-provider"
-                  type="text"
-                  value={mobileMoneyProvider}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setMobileMoneyProvider(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="e.g. MTN Mobile Money"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="mobile-money-number"
-                  className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                  Mobile Money Number
-                </label>
-
-                <input
-                  id="mobile-money-number"
-                  type="tel"
-                  inputMode="tel"
-                  value={accountNumber}
-                  disabled={loading}
-                  onChange={(event) =>
-                    setAccountNumber(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                  placeholder="Mobile money number"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* PayPal */}
-
-          {method === "PayPal" && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <label
-                htmlFor="paypal-email"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                PayPal Email
-              </label>
-
-              <input
-                id="paypal-email"
-                type="email"
-                value={paypalEmail}
-                disabled={loading}
-                onChange={(event) =>
-                  setPaypalEmail(
-                    event.target.value
-                  )
-                }
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                placeholder="you@example.com"
-              />
-            </div>
-          )}
-
-          {/* USDT */}
-
-          {method === "USDT" && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <label
-                htmlFor="wallet-address"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                USDT Wallet Address
-              </label>
-
-              <textarea
-                id="wallet-address"
-                value={walletAddress}
-                disabled={loading}
-                onChange={(event) =>
-                  setWalletAddress(
-                    event.target.value
-                  )
-                }
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                rows={3}
-                placeholder="Enter your USDT wallet address"
-              />
-
-              <p className="mt-2 text-xs text-slate-500">
-                Make sure the wallet address and
-                supported network are correct before
-                submitting.
-              </p>
-            </div>
-          )}
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              Double-check your wallet address and
+              network before submitting. Sending USDT
+              to the wrong network or address may result
+              in permanent loss of funds.
+            </p>
+          </div>
         </div>
 
         {/* Notice */}
@@ -1157,11 +849,11 @@ export default function WithdrawModal({
             />
 
             <p className="text-xs leading-5 text-slate-600">
-              Withdrawal requests are reviewed by
-              the InfoConnect team. Your submitted
-              information may be used to verify your
-              identity, country, phone number, and
-              payment details before payment.
+              Crypto withdrawal requests are reviewed
+              by the OPINIX team before payment is
+              processed. Your submitted information may
+              be used to verify your identity, country,
+              phone number, and wallet details.
             </p>
           </div>
         </div>

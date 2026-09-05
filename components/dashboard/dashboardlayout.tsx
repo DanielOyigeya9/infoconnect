@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
-
+import SupportButton from "@/components/support/SupportButton";  
+ 
 export default function DashboardLayout({
   children,
 }: {
@@ -27,6 +28,7 @@ export default function DashboardLayout({
 
         <main className="flex-1 p-4 md:p-8">
           {children}
+          <SupportButton />
         </main>
 
       </div>

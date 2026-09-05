@@ -90,7 +90,7 @@ export default function ProfilePage() {
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Manage your InfoConnect account.
+            Manage your OPINIX account.
           </p>
 
         </div>

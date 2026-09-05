@@ -74,7 +74,7 @@ export default function TestSignupPage() {
 
         <p>
           This is a completely separate test from the
-          normal InfoConnect signup page.
+          normal OPINIX signup page.
         </p>
 
         <div style={{ marginBottom: "15px" }}>

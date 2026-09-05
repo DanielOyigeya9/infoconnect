@@ -17,7 +17,7 @@ const steps = [
     icon: Users,
     title: "We Match Participants",
     description:
-      "InfoConnect connects the survey with participants who fit the required profile.",
+      "OPINIX connects the survey with participants who fit the required profile.",
   },
   {
     icon: ClipboardCheck,
@@ -56,13 +56,13 @@ export default function HowItWorks() {
           <h2 className="mt-6 text-5xl font-bold text-slate-900">
             How
             <span className="text-blue-600">
-              {" "}InfoConnect
+              {" "}OPINIX
             </span>
             {" "}Works
           </h2>
 
           <p className="mt-6 text-lg text-slate-600">
-            InfoConnect connects businesses looking for quality survey
+            OPINIX connects businesses looking for quality survey
             responses with participants who earn rewards for sharing
             their opinions.
           </p>

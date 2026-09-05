@@ -11,7 +11,7 @@ export async function GET() {
     const supabase = await createClient();
 
     // -----------------------------------------
-    // Get currently logged-in InfoConnect user
+    // Get currently logged-in OPINIX user
     // -----------------------------------------
 
     const {

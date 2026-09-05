@@ -34,7 +34,7 @@ export default function SurveyList() {
     useState("");
 
   // -----------------------------
-  // InfoConnect user
+  // OPINIX user
   // -----------------------------
 
   const [userId, setUserId] = useState("");
@@ -178,7 +178,7 @@ export default function SurveyList() {
 
             <p className="mt-1 text-slate-500">
               Complete surveys created directly by
-              InfoConnect.
+              OPINIX.
             </p>
 
           </div>

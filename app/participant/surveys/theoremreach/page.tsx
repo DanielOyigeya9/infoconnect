@@ -112,7 +112,7 @@ export default function TheoremReachPage() {
 
               <p className="mt-1 text-sm text-slate-500">
                 Complete surveys and earn rewards
-                directly into your InfoConnect wallet.
+                directly into your OPINIX wallet.
               </p>
 
             </div>

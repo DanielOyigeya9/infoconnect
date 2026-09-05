@@ -286,7 +286,7 @@ export default function WalletPage() {
                   <>
                     <p className="mt-2 text-sm text-slate-500">
                       Withdrawals are currently closed.
-                      The InfoConnect team will open the withdrawal
+                      The OPINIX team will open the withdrawal
                       window during the scheduled withdrawal period.
                     </p>
 
@@ -428,7 +428,7 @@ export default function WalletPage() {
 
                 <p>
                   Withdrawals are available during the withdrawal
-                  window opened by the InfoConnect team.
+                  window opened by the OPINIX team.
                 </p>
 
                 <p>
@@ -449,7 +449,7 @@ export default function WalletPage() {
                 </p>
 
                 <p>
-                  You may be contacted by InfoConnect using the
+                  You may be contacted by OPINIX using the
                   phone number provided during your withdrawal
                   request for verification.
                 </p>
