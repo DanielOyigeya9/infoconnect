@@ -15,6 +15,9 @@ import {
   LogOut,
   X,
   Receipt,
+  MessageCircle,
+  Send,
+  MessageSquare,
 } from "lucide-react";
 
 const links = [
@@ -29,10 +32,10 @@ const links = [
     icon: ClipboardList,
   },
   {
-  name: "Tasks",
-  href: "/participant/tasks",
-  icon: ListChecks,
-},
+    name: "Tasks",
+    href: "/participant/tasks",
+    icon: ListChecks,
+  },
   {
     name: "Wallet",
     href: "/participant/wallet",
@@ -57,6 +60,24 @@ const links = [
     name: "Settings",
     href: "/participant/settings",
     icon: Settings,
+  },
+];
+
+const communities = [
+  {
+    name: "WhatsApp",
+    href: "https://chat.whatsapp.com/FGvjEeTws82DAC6ww4m0Cu",
+    icon: MessageCircle,
+  },
+  {
+    name: "Telegram",
+    href: "https://t.me/opinixearn",
+    icon: Send,
+  },
+  {
+    name: "Discord",
+    href: "https://discord.gg/fRZnVNMPz",
+    icon: MessageSquare,
   },
 ];
 
@@ -109,6 +130,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           lg:translate-x-0
         `}
       >
+        {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 p-6">
           <div>
             <h1 className="text-2xl font-bold text-blue-400">
@@ -123,11 +145,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <button
             onClick={onClose}
             className="lg:hidden"
+            aria-label="Close sidebar"
           >
             <X size={22} />
           </button>
         </div>
 
+        {/* Navigation + Community */}
         <div className="flex-1 overflow-y-auto">
           <nav className="space-y-2 p-4">
             {links.map((item) => {
@@ -146,8 +170,37 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               );
             })}
           </nav>
+
+          {/* Community */}
+          <div className="px-4 pb-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+              <p className="mb-3 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Join our community
+              </p>
+
+              <div className="space-y-1">
+                {communities.map((community) => {
+                  const Icon = community.icon;
+
+                  return (
+                    <a
+                      key={community.name}
+                      href={community.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    >
+                      <Icon size={18} />
+                      <span>{community.name}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
 
+        {/* Logout */}
         <div className="border-t border-slate-800 p-4">
           <button
             onClick={handleLogout}
