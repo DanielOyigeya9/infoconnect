@@ -10,6 +10,7 @@ import {
   Wallet,
   Users,
   User,
+  ListChecks,
   Settings,
   LogOut,
   X,
@@ -27,6 +28,11 @@ const links = [
     href: "/participant/surveys",
     icon: ClipboardList,
   },
+  {
+  name: "Tasks",
+  href: "/participant/tasks",
+  icon: ListChecks,
+},
   {
     name: "Wallet",
     href: "/participant/wallet",

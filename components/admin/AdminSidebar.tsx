@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   ClipboardList,
+  ListChecks,
   FileText,
   Users,
   Building2,
@@ -13,6 +14,7 @@ import {
   BarChart3,
   Settings,
   X,
+  Icon,
 } from "lucide-react";
 
 const links = [
@@ -25,6 +27,16 @@ const links = [
     name: "Surveys",
     href: "/admin/surveys",
     icon: ClipboardList,
+  },
+  {
+    name: "Tasks",
+    href: "/admin/tasks",
+    icon: ListChecks,
+  },
+   {
+    name: "Tasks Subs",
+    href: "/admin/tasks/submissions",
+    icon: ListChecks,
   },
   {
     name: "Responses",
@@ -77,36 +89,34 @@ export default function AdminSidebar({
       {open && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
         />
       )}
 
       <aside
         className={`
-        fixed lg:sticky
-        top-0
-        left-0
-        z-50
-        h-screen
-        w-72
-        bg-slate-900
-        text-white
-        transition-transform
-        duration-300
-        flex
-        flex-col
-        ${
-          open
-            ? "translate-x-0"
-            : "-translate-x-full"
-        }
-        lg:translate-x-0
-      `}
+          fixed lg:sticky
+          top-0
+          left-0
+          z-50
+          h-screen
+          w-72
+          bg-slate-900
+          text-white
+          transition-transform
+          duration-300
+          flex
+          flex-col
+          ${
+            open
+              ? "translate-x-0"
+              : "-translate-x-full"
+          }
+          lg:translate-x-0
+        `}
       >
         <div className="flex items-center justify-between border-b border-slate-800 p-6">
-
           <div>
-
             <h1 className="text-3xl font-bold text-blue-400">
               OPINIX
             </h1>
@@ -114,22 +124,20 @@ export default function AdminSidebar({
             <p className="mt-1 text-sm text-slate-400">
               Admin Portal
             </p>
-
           </div>
 
           <button
             onClick={onClose}
             className="lg:hidden"
+            type="button"
+            aria-label="Close sidebar"
           >
             <X />
           </button>
-
         </div>
 
-        <nav className="flex-1 p-5 space-y-2">
-
+        <nav className="flex-1 space-y-2 overflow-y-auto p-5">
           {links.map((link) => {
-
             const Icon = link.icon;
 
             return (
@@ -140,15 +148,11 @@ export default function AdminSidebar({
                 className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-300 transition hover:bg-slate-800 hover:text-white"
               >
                 <Icon size={20} />
-
-                {link.name}
+                <span>{link.name}</span>
               </Link>
             );
-
           })}
-
         </nav>
-
       </aside>
     </>
   );
