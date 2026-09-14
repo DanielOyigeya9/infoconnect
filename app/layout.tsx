@@ -18,10 +18,15 @@ export const metadata: Metadata = {
     default: "OPINIX",
     template: "%s | OPINIX",
   },
-
+  verification: {
+    other: {
+      "mitgo-verification": ["63d85ebe-fe30-41de-a753-5f44a01ab69e"],
+    },
+  },
+  
   description:
     "Connect with businesses, complete surveys, and earn rewards worldwide.",
-
+     
     keywords: [
     "Opinix",
     "paid surveys",
