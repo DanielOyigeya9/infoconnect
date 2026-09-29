@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import Script from "next/script"; // 1. Imported the Next.js Script component
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,14 +22,13 @@ export const metadata: Metadata = {
   verification: {
     other: {
       "mitgo-verification": ["63d85ebe-fe30-41de-a753-5f44a01ab69e"],
-      "google-adsense-account" content="ca-pub-2449300581947189"
     },
   },
   
   description:
     "Connect with businesses, complete surveys, and earn rewards worldwide.",
      
-    keywords: [
+  keywords: [
     "Opinix",
     "paid surveys",
     "earn rewards",
@@ -70,36 +70,43 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* 2. Added your Google AdSense snippet here with crossOrigin fixed */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2449300581947189"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+      </head>
       <body>
+        {children}
 
-  {children}
-
-  <Toaster
-    position="top-right"
-    toastOptions={{
-      duration: 3000,
-      style: {
-        borderRadius: "14px",
-        background: "#ffffff",
-        color: "#0f172a",
-        border: "1px solid #e2e8f0",
-      },
-      success: {
-        iconTheme: {
-          primary: "#2563eb",
-          secondary: "#ffffff",
-        },
-      },
-      error: {
-        iconTheme: {
-          primary: "#dc2626",
-          secondary: "#ffffff",
-        },
-      },
-    }}
-  />
-
-</body>
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3000,
+            style: {
+              borderRadius: "14px",
+              background: "#ffffff",
+              color: "#0f172a",
+              border: "1px solid #e2e8f0",
+            },
+            success: {
+              iconTheme: {
+                primary: "#2563eb",
+                secondary: "#ffffff",
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: "#dc2626",
+                secondary: "#ffffff",
+              },
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }
