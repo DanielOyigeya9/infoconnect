@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   verification: {
     other: {
       "mitgo-verification": ["63d85ebe-fe30-41de-a753-5f44a01ab69e"],
+      "google-adsense-account" content="ca-pub-2449300581947189"
     },
   },
   
