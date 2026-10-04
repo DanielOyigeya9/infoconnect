@@ -513,10 +513,77 @@ export default function PrivacyPage() {
                 </p>
               </section>
 
+               <section>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  15. Privacy & Data Protection
+                </h2>
+
+                <p className="mt-4">
+                  Opinix is designed to treat participant and research data
+                  responsibly and to limit data collection to information needed
+                  to operate the platform, deliver rewards, conduct research,
+                  and improve the participant experience.
+                </p>
+
+                <p className="mt-4">
+                 Data We May Collect
+
+Depending on how a participant uses Opinix, this may include:
+
+Account information such as name, email address, country, and profile details
+Survey and research responses submitted by participants
+Task activity and proof submitted for task verification
+Wallet, reward, transaction, and withdrawal information
+Technical information such as device, browser, IP-related information, and basic usage activity where required for security, analytics, and fraud prevention
+How Data Is Used
+
+Participant data may be used to:
+
+Provide surveys, tasks, and other earning opportunities
+Verify participation and task completion
+Process rewards and withdrawals
+Maintain account security and prevent abuse or fraudulent activity
+Improve Opinix products, services, and user experience
+Support research and campaign delivery where applicable
+
+Opinix follows the principles of purpose limitation, data minimisation, transparency, accuracy, storage limitation, and appropriate security when handling personal data. These are also core principles reflected in Nigeria's Data Protection Act framework.
+
+Sharing & Third Parties
+
+Where necessary to operate a campaign or service, relevant data may be shared with trusted service providers, research partners, campaign providers, or technology providers.
+
+Opinix aims to limit shared information to what is reasonably necessary for the specific purpose and to ensure that applicable contractual, technical, and organisational safeguards are in place.
+
+Participant Rights
+
+Participants may have rights relating to their personal data, including the right to be informed, access their data, request correction or erasure, object to certain processing, restrict processing, request portability, and exercise other rights provided by applicable data-protection law. Nigeria's Data Protection Commission identifies these rights under the Nigeria Data Protection Act framework.
+
+Security
+
+Opinix uses technical and organisational measures intended to protect personal data against unauthorised access, disclosure, alteration, loss, or destruction.
+
+Access to sensitive systems and data is restricted according to operational requirements, and security controls are applied to authentication, application access, and data handling.
+
+Data Retention
+
+Personal data is retained only for as long as reasonably necessary for the purpose for which it was collected, legitimate operational requirements, dispute resolution, security, or applicable legal obligations.
+
+International Data Transfers
+
+As Opinix expands into additional markets, some data may need to be processed or transferred across borders through technology, research, or service partners. Where this occurs, Opinix intends to apply appropriate safeguards and comply with applicable data-protection requirements.
+
+Current Compliance Position
+
+Opinix is an early-stage platform and is continuing to strengthen its privacy, security, and data-governance processes as the platform grows. This document describes our current approach and should not be interpreted as a statement of regulatory certification or formal compliance with any specific framework.
+
+For privacy-related questions or data requests, participants and partners can contact Opinix through the contact information provided on the platform.
+                </p>
+              </section>
+
               {/* Children */}
               <section>
                 <h2 className="text-2xl font-bold text-slate-900">
-                  15. Children's Privacy
+                  16. Children's Privacy
                 </h2>
 
                 <p className="mt-4">
@@ -530,7 +597,7 @@ export default function PrivacyPage() {
               {/* Changes */}
               <section>
                 <h2 className="text-2xl font-bold text-slate-900">
-                  16. Changes to This Privacy Policy
+                  17. Changes to This Privacy Policy
                 </h2>
 
                 <p className="mt-4">
@@ -548,7 +615,7 @@ export default function PrivacyPage() {
               {/* Contact */}
               <section>
                 <h2 className="text-2xl font-bold text-slate-900">
-                  17. Contact Us
+                  18. Contact Us
                 </h2>
 
                 <p className="mt-4">
