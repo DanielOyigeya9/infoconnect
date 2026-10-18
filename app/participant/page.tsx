@@ -6,6 +6,7 @@ import WithdrawalWindowStatus from "@/components/dashboard/WithdrawalWindowStatu
 import DashboardLayout from "@/components/dashboard/dashboardlayout";
 import AnimatedAmount from "@/components/fx/AnimatedAmount";
 import RewardCelebration from "@/components/fx/RewardCelebration";
+import DailySpinTeaser from "@/components/rewards/DailySpinTeaser";
 import { useNewReward } from "@/hooks/useNewReward";
 import {
   ClipboardList,
@@ -180,6 +181,9 @@ export default function ParticipantDashboard() {
           </div>
 
         </section>
+
+        {/* Daily Spin hook */}
+        <DailySpinTeaser />
 
         <WithdrawalWindowStatus />
         {/* Quick Stats */}

@@ -15,6 +15,7 @@ import {
   LogOut,
   X,
   Receipt,
+  Gift,
   MessageCircle,
   Send,
   MessageSquare,
@@ -35,6 +36,11 @@ const links = [
     name: "Tasks",
     href: "/participant/tasks",
     icon: ListChecks,
+  },
+  {
+    name: "Rewards",
+    href: "/participant/rewards",
+    icon: Gift,
   },
   {
     name: "Wallet",
