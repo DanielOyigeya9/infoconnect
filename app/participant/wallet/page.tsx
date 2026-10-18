@@ -7,8 +7,11 @@ import WithdrawalWindowStatus from "@/components/dashboard/WithdrawalWindowStatu
 import DashboardLayout from "@/components/dashboard/dashboardlayout";
 import WalletCard from "@/components/dashboard/WalletCard";
 import WithdrawModal from "@/components/dashboard/WithdrawModal";
+import AnimatedAmount from "@/components/fx/AnimatedAmount";
+import RewardCelebration from "@/components/fx/RewardCelebration";
 
 import { useWallet } from "@/hooks/useWallet";
+import { useNewReward } from "@/hooks/useNewReward";
 
 import {
   Wallet,
@@ -32,6 +35,16 @@ export default function WalletPage() {
     loading,
     refreshWallet,
   } = useWallet();
+
+  const { reward, dismiss } = useNewReward();
+
+  // Fresh credit landed — refresh so the balance
+  // counts up on screen.
+  useEffect(() => {
+    if (reward) {
+      refreshWallet();
+    }
+  }, [reward, refreshWallet]);
 
   const [showWithdraw, setShowWithdraw] = useState(false);
 
@@ -237,7 +250,7 @@ export default function WalletPage() {
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-bold ${
                         withdrawalIsOpen
-                          ? "bg-green-100 text-green-700"
+                          ? "animate-pulse-open bg-green-100 text-green-700"
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -339,7 +352,7 @@ export default function WalletPage() {
               </p>
 
               <p className="mt-2 text-4xl font-bold sm:text-5xl">
-                ${balance.toFixed(2)}
+                <AnimatedAmount value={balance} />
               </p>
 
               <p className="mt-3 text-sm text-slate-400">
@@ -525,6 +538,15 @@ export default function WalletPage() {
             refreshWallet();
             loadWithdrawalSettings();
           }}
+        />
+      )}
+
+      {/* Celebration popup for fresh wallet credits */}
+      {reward && (
+        <RewardCelebration
+          reward={reward}
+          balance={balance}
+          onClose={dismiss}
         />
       )}
 

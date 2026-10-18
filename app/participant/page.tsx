@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import WithdrawalWindowStatus from "@/components/dashboard/WithdrawalWindowStatus";
 import DashboardLayout from "@/components/dashboard/dashboardlayout";
+import AnimatedAmount from "@/components/fx/AnimatedAmount";
+import RewardCelebration from "@/components/fx/RewardCelebration";
+import { useNewReward } from "@/hooks/useNewReward";
 import {
   ClipboardList,
   Wallet,
@@ -22,7 +26,18 @@ export default function ParticipantDashboard() {
   const {
     wallet,
     loading: walletLoading,
+    refreshWallet,
   } = useWallet();
+
+  const { reward, dismiss } = useNewReward();
+
+  // A fresh credit landed — pull the new balance
+  // so AnimatedAmount can count it up on screen.
+  useEffect(() => {
+    if (reward) {
+      refreshWallet();
+    }
+  }, [reward, refreshWallet]);
 
   const fullName =
     user?.user_metadata?.full_name || "User";
@@ -93,7 +108,7 @@ export default function ParticipantDashboard() {
                     <div className="h-12 w-36 animate-pulse rounded-lg bg-slate-700" />
                   ) : (
                     <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
-                      ${balance.toFixed(2)}
+                      <AnimatedAmount value={balance} />
                     </h2>
                   )}
 
@@ -170,11 +185,11 @@ export default function ParticipantDashboard() {
         {/* Quick Stats */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md">
 
             <div className="flex items-center gap-3">
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:scale-110">
                 <ClipboardList size={21} />
               </div>
 
@@ -192,7 +207,7 @@ export default function ParticipantDashboard() {
 
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-green-200 hover:shadow-md">
 
             <div className="flex items-center gap-3">
 
@@ -206,7 +221,7 @@ export default function ParticipantDashboard() {
                 </p>
 
                 <p className="font-bold text-slate-900">
-                  ${lifetime.toFixed(2)}
+                  <AnimatedAmount value={lifetime} />
                 </p>
               </div>
 
@@ -214,7 +229,7 @@ export default function ParticipantDashboard() {
 
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-md">
 
             <div className="flex items-center gap-3">
 
@@ -427,6 +442,15 @@ export default function ParticipantDashboard() {
         </section>
 
       </div>
+
+      {/* Celebration popup for fresh wallet credits */}
+      {reward && (
+        <RewardCelebration
+          reward={reward}
+          balance={balance}
+          onClose={dismiss}
+        />
+      )}
 
     </DashboardLayout>
   );
