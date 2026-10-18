@@ -14,6 +14,33 @@ function md5(value: string): string {
     .digest("hex");
 }
 
+// -----------------------------------------
+// RapidoReach sends back our Internal User ID
+// with dashes stripped (they are not allowed
+// in their userId).
+//
+// Convert 32-char hex back to a valid UUID:
+//
+// fb29d27a2896486e95d7c1e07a976650
+// -> fb29d27a-2896-486e-95d7-c1e07a976650
+// -----------------------------------------
+
+function normalizeUuid(value: string): string {
+  if (
+    /^[0-9a-f]{32}$/i.test(value)
+  ) {
+    return [
+      value.slice(0, 8),
+      value.slice(8, 12),
+      value.slice(12, 16),
+      value.slice(16, 20),
+      value.slice(20, 32),
+    ].join("-");
+  }
+
+  return value;
+}
+
 function safeCompare(
   received: string,
   expected: string
@@ -424,14 +451,21 @@ export async function GET(
 
     // -----------------------------------------
     // Find OPINIX user
+    //
+    // endUserId comes back WITHOUT dashes because
+    // RapidoReach does not allow "-" in user IDs.
+    // Restore UUID format before lookup.
     // -----------------------------------------
+
+    const supabaseUserId =
+      normalizeUuid(endUserId);
 
     const {
       data: infoUser,
       error: userError,
     } =
       await admin.auth.admin.getUserById(
-        endUserId
+        supabaseUserId
       );
 
     if (
@@ -442,6 +476,7 @@ export async function GET(
         "OPINIX user not found:",
         {
           endUserId,
+          supabaseUserId,
           userError,
         }
       );
@@ -478,7 +513,7 @@ export async function GET(
     const result =
       await creditUser({
         supabase: admin,
-        userId: endUserId,
+        userId: infoUser.user.id,
         amount: reward,
         provider: PROVIDER,
         transactionId,

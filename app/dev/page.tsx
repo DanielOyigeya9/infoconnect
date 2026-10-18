@@ -5,9 +5,20 @@ import { toast } from "react-hot-toast/headless";
 
 export default function DevPage() {
   const [userId, setUserId] = useState("");
+  const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function reward(amount: number) {
+  async function reward(value: number) {
+    if (!userId.trim()) {
+      toast.error("Enter a User ID first.");
+      return;
+    }
+
+    if (!Number.isFinite(value) || value <= 0) {
+      toast.error("Enter a valid amount greater than 0.");
+      return;
+    }
+
     setLoading(true);
 
     const res = await fetch("/api/rewards", {
@@ -16,8 +27,8 @@ export default function DevPage() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        userId,
-        amount,
+        userId: userId.trim(),
+        amount: value,
         source: "Developer Test",
         description: "Manual reward",
       }),
@@ -28,7 +39,7 @@ export default function DevPage() {
     console.log(data);
 
     if (data.success) {
-      toast.success(`Added $${amount}`);
+      toast.success(`Added $${value}`);
     } else {
       toast.error(data.error);
     }
@@ -49,6 +60,28 @@ export default function DevPage() {
         value={userId}
         onChange={(e) => setUserId(e.target.value)}
       />
+
+      <div className="flex gap-4">
+
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          className="w-40 rounded-lg border p-3"
+          placeholder="Amount"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+
+        <button
+          onClick={() => reward(Number(amount))}
+          className="rounded-lg bg-slate-900 px-6 py-3 text-white"
+          disabled={loading}
+        >
+          Send Amount
+        </button>
+
+      </div>
 
       <div className="flex gap-4">
 
