@@ -1,149 +1,58 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import Link from "next/link";
 import {
   Clock,
   Lock,
   Unlock,
   RefreshCw,
+  CalendarClock,
+  Zap,
 } from "lucide-react";
+import { useWithdrawalWindow } from "@/hooks/useWithdrawalWindow";
 
-interface WithdrawalSettings {
-  is_open: boolean;
-  opens_at: string | null;
-  closes_at: string | null;
+// Final-call mode kicks in during the last 15
+// minutes of the window — pure urgency.
+const FINAL_CALL_MS = 15 * 60 * 1000;
+
+function formatCountdown(ms: number): string {
+  const totalSeconds = Math.max(
+    Math.floor(ms / 1000),
+    0
+  );
+
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes =
+    Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return [hours, minutes, seconds]
+    .map((value) =>
+      String(value).padStart(2, "0")
+    )
+    .join(":");
 }
 
 export default function WithdrawalWindowStatus() {
-  const [settings, setSettings] =
-    useState<WithdrawalSettings | null>(null);
+  const {
+    settings,
+    loading,
+    isOpen,
+  } = useWithdrawalWindow();
 
-  const [loading, setLoading] = useState(true);
-  const [timeRemaining, setTimeRemaining] =
-    useState("");
-
-  async function loadSettings() {
-    const { data, error } = await supabase
-      .from("withdrawal_settings")
-      .select("is_open, opens_at, closes_at")
-      .eq("id", 1)
-      .maybeSingle();
-
-    if (error) {
-      console.error(
-        "Withdrawal settings error:",
-        error
-      );
-
-      setSettings(null);
-      setLoading(false);
-
-      return;
-    }
-
-    setSettings(
-      data
-        ? {
-            is_open: Boolean(data.is_open),
-            opens_at: data.opens_at ?? null,
-            closes_at: data.closes_at ?? null,
-          }
-        : null
-    );
-
-    setLoading(false);
-  }
+  // 1s heartbeat so countdowns tick smoothly.
+  const [, setPulse] = useState(0);
 
   useEffect(() => {
-    loadSettings();
-
-    // Check periodically in case admin opens/closes
-    // the withdrawal window while the user is on the page.
-    const refreshInterval = window.setInterval(
-      loadSettings,
-      30000
-    );
-
-    return () => {
-      window.clearInterval(refreshInterval);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (
-      !settings?.is_open ||
-      !settings.closes_at
-    ) {
-      setTimeRemaining("");
-      return;
-    }
-
-    const closesAt = new Date(
-      settings.closes_at
-    ).getTime();
-
-    function updateCountdown() {
-      const difference =
-        closesAt - Date.now();
-
-      if (difference <= 0) {
-        setTimeRemaining("00:00:00");
-
-        setSettings((current) =>
-          current
-            ? {
-                ...current,
-                is_open: false,
-              }
-            : null
-        );
-
-        return;
-      }
-
-      const totalSeconds =
-        Math.floor(difference / 1000);
-
-      const hours =
-        Math.floor(totalSeconds / 3600);
-
-      const minutes =
-        Math.floor(
-          (totalSeconds % 3600) / 60
-        );
-
-      const seconds =
-        totalSeconds % 60;
-
-      setTimeRemaining(
-        `${String(hours).padStart(
-          2,
-          "0"
-        )}:${String(minutes).padStart(
-          2,
-          "0"
-        )}:${String(seconds).padStart(
-          2,
-          "0"
-        )}`
-      );
-    }
-
-    updateCountdown();
-
     const interval = window.setInterval(
-      updateCountdown,
+      () => setPulse((value) => value + 1),
       1000
     );
 
-    return () => {
+    return () =>
       window.clearInterval(interval);
-    };
-  }, [
-    settings?.is_open,
-    settings?.closes_at,
-  ]);
+  }, []);
 
   if (loading) {
     return (
@@ -160,18 +69,39 @@ export default function WithdrawalWindowStatus() {
     );
   }
 
-  const isOpen =
-    settings?.is_open === true &&
-    settings?.closes_at !== null &&
-    new Date(
-      settings.closes_at
-    ).getTime() > Date.now();
+  const now = Date.now();
+
+  const closesAtMs = settings?.closes_at
+    ? new Date(settings.closes_at).getTime()
+    : null;
+
+  const opensAtMs = settings?.opens_at
+    ? new Date(settings.opens_at).getTime()
+    : null;
+
+  const msLeft =
+    isOpen && closesAtMs !== null
+      ? Math.max(closesAtMs - now, 0)
+      : null;
+
+  const finalCall =
+    msLeft !== null && msLeft <= FINAL_CALL_MS;
+
+  // A scheduled upcoming window (opens_at in the future).
+  const msToOpen =
+    !isOpen &&
+    opensAtMs !== null &&
+    opensAtMs > now
+      ? opensAtMs - now
+      : null;
 
   return (
     <section
       className={`rounded-2xl border p-5 shadow-sm transition sm:p-6 ${
         isOpen
-          ? "border-green-200 bg-green-50"
+          ? finalCall
+            ? "border-red-200 bg-red-50"
+            : "border-green-200 bg-green-50"
           : "border-slate-200 bg-white"
       }`}
     >
@@ -181,12 +111,22 @@ export default function WithdrawalWindowStatus() {
         <div
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             isOpen
-              ? "bg-green-100 text-green-600"
-              : "bg-slate-100 text-slate-500"
+              ? finalCall
+                ? "bg-red-100 text-red-600"
+                : "bg-green-100 text-green-600"
+              : msToOpen !== null
+                ? "bg-blue-100 text-blue-600"
+                : "bg-slate-100 text-slate-500"
           }`}
         >
           {isOpen ? (
-            <Unlock size={22} />
+            finalCall ? (
+              <Zap size={22} />
+            ) : (
+              <Unlock size={22} />
+            )
+          ) : msToOpen !== null ? (
+            <CalendarClock size={22} />
           ) : (
             <Lock size={22} />
           )}
@@ -204,50 +144,106 @@ export default function WithdrawalWindowStatus() {
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold ${
                 isOpen
-                  ? "bg-green-100 text-green-700"
+                  ? finalCall
+                    ? "animate-pulse-open bg-red-100 text-red-700"
+                    : "animate-pulse-open bg-green-100 text-green-700"
                   : "bg-slate-100 text-slate-600"
               }`}
             >
-              {isOpen ? "OPEN" : "CLOSED"}
+              {isOpen
+                ? finalCall
+                  ? "FINAL CALL"
+                  : "OPEN"
+                : "CLOSED"}
             </span>
 
           </div>
 
-          {isOpen ? (
+          {isOpen && msLeft !== null ? (
             <>
-              <p className="mt-2 text-sm leading-6 text-green-700">
-                Withdrawals are currently open.
-                You can submit a withdrawal request
-                during this window.
+              <p
+                className={`mt-2 text-sm leading-6 ${
+                  finalCall
+                    ? "text-red-700"
+                    : "text-green-700"
+                }`}
+              >
+                {finalCall
+                  ? "Hurry — the window is about to close. Submit your withdrawal request now!"
+                  : "Withdrawals are open. Grab your earnings before the timer runs out."}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
 
                 <Clock
                   size={18}
-                  className="text-green-600"
+                  className={
+                    finalCall
+                      ? "text-red-600"
+                      : "text-green-600"
+                  }
                 />
 
-                <span className="text-xl font-bold tracking-wider text-green-700">
-                  {timeRemaining}
+                <span
+                  className={`text-xl font-bold tracking-wider tabular-nums ${
+                    finalCall
+                      ? "text-red-700"
+                      : "text-green-700"
+                  }`}
+                >
+                  {formatCountdown(msLeft)}
                 </span>
 
-                <span className="text-sm text-green-700">
+                <span
+                  className={`text-sm ${
+                    finalCall
+                      ? "text-red-700"
+                      : "text-green-700"
+                  }`}
+                >
                   remaining
                 </span>
 
               </div>
 
-              {settings?.closes_at && (
-                <p className="mt-3 text-xs text-green-700">
-                  Closes at{" "}
-                  <span className="font-semibold">
-                    {new Date(
-                      settings.closes_at
-                    ).toLocaleString()}
-                  </span>
-                </p>
-              )}
+              <div className="mt-4">
+                <Link
+                  href="/participant/wallet"
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-white transition hover:shadow-lg ${
+                    finalCall
+                      ? "bg-red-600 hover:bg-red-700"
+                      : "bg-green-600 hover:bg-green-700"
+                  }`}
+                >
+                  Go to wallet →
+                </Link>
+              </div>
+            </>
+          ) : msToOpen !== null ? (
+            <>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                The next withdrawal window is
+                scheduled. Keep earning — aim for
+                the <span className="font-semibold text-slate-700">$10 minimum</span>{" "}
+                so you&apos;re ready.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+
+                <Clock
+                  size={18}
+                  className="text-blue-600"
+                />
+
+                <span className="text-xl font-bold tracking-wider text-blue-700 tabular-nums">
+                  {formatCountdown(msToOpen)}
+                </span>
+
+                <span className="text-sm text-blue-700">
+                  until it opens
+                </span>
+
+              </div>
             </>
           ) : (
             <>

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import WithdrawalWindowStatus from "@/components/dashboard/WithdrawalWindowStatus";
+import WindowOpenedCelebration from "@/components/dashboard/WindowOpenedCelebration";
 import DashboardLayout from "@/components/dashboard/dashboardlayout";
 import AnimatedAmount from "@/components/fx/AnimatedAmount";
 import RewardCelebration from "@/components/fx/RewardCelebration";
@@ -459,6 +460,9 @@ export default function ParticipantDashboard() {
           onClose={dismiss}
         />
       )}
+
+      {/* "Withdrawals are OPEN" moment — once per window */}
+      <WindowOpenedCelebration />
 
     </DashboardLayout>
   );
