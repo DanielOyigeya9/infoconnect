@@ -18,7 +18,7 @@ export default function CTA({
 
   return (
     <section
-      id="companies"
+      id="cta"
       className="bg-gradient-to-r from-blue-600 to-indigo-700 py-24 text-white"
     >
       <div className="mx-auto max-w-6xl px-6">
@@ -34,8 +34,9 @@ export default function CTA({
             </h2>
 
             <p className="mt-4 text-blue-100">
-              Join thousands of people earning rewards by sharing
-              their opinions with companies worldwide.
+              Be one of the first to earn rewards by
+              sharing your opinions with companies
+              worldwide.
             </p>
 
             <div className="mt-8">
@@ -76,17 +77,19 @@ export default function CTA({
             <div className="mt-8 flex flex-wrap gap-4">
 
               <Link
-                href="/companies"
+                href="https://calendly.com/oyigeyadan/survey-request"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="rounded-xl bg-white px-6 py-3 font-semibold text-blue-700 transition hover:bg-slate-100"
               >
                 Book a Call
               </Link>
 
               <Link
-                href="mailto:hello@OPINIX.com"
+                href="#contact"
                 className="rounded-xl border border-white px-6 py-3 font-semibold text-white transition hover:bg-white/10"
               >
-                Send Email
+                Contact Us
               </Link>
 
             </div>

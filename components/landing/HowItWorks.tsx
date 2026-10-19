@@ -43,7 +43,7 @@ export default function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="py-28 bg-white"
+      className="scroll-mt-24 py-28 bg-white"
     >
       <div className="mx-auto max-w-7xl px-6">
 

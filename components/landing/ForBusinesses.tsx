@@ -37,7 +37,7 @@ export default function ForBusinesses() {
   return (
     <section
       id="companies"
-      className="bg-slate-50 py-28"
+      className="scroll-mt-24 bg-slate-50 py-28"
     >
       <div className="mx-auto max-w-7xl px-6">
 

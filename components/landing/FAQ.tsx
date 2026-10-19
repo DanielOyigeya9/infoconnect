@@ -45,7 +45,7 @@ export default function FAQ() {
   return (
     <section
       id="faq"
-      className="bg-slate-50 py-28"
+      className="scroll-mt-24 bg-slate-50 py-28"
     >
       <div className="mx-auto max-w-4xl px-6">
 

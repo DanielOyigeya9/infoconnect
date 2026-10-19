@@ -4,7 +4,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="bg-slate-50 py-28"
+      className="scroll-mt-24 bg-slate-50 py-28"
     >
       <div className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-2">
 
