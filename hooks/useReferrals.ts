@@ -81,9 +81,21 @@ export function useReferrals() {
 
       setPendingReferrals(rows.length - qualified);
 
-      // No referral rewards yet
+      // Real referral earnings: sum of completed
+      // referral_bonus credits paid to this user.
+      const { data: bonusRows } = await supabase
+        .from("transactions")
+        .select("amount")
+        .eq("user_id", user.id)
+        .eq("provider", "referral_bonus")
+        .eq("status", "completed");
 
-      setReferralEarnings(0);
+      const earnings = (bonusRows ?? []).reduce(
+        (sum, row) => sum + Number(row.amount),
+        0
+      );
+
+      setReferralEarnings(earnings);
 
       setLoading(false);
     }

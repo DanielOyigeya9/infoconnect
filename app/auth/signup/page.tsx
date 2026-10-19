@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -30,6 +30,18 @@ export default function SignupPage() {
     useState("");
 
   const [loading, setLoading] = useState(false);
+
+  // Arriving from a friend's invite link
+  // (/auth/signup?ref=CODE) pre-fills the code.
+  useEffect(() => {
+    const ref = new URLSearchParams(
+      window.location.search
+    ).get("ref");
+
+    if (ref) {
+      setReferralCode(ref.trim());
+    }
+  }, []);
 
   async function handleSignup(
     e: React.FormEvent<HTMLFormElement>
