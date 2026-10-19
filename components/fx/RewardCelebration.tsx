@@ -41,7 +41,18 @@ export default function RewardCelebration({
 }: RewardCelebrationProps) {
   useEffect(() => {
     celebrateReward();
-  }, []);
+
+    // First-ever earning gets an extra confetti wave.
+    let timer: number | null = null;
+
+    if (reward.firstEver) {
+      timer = window.setTimeout(() => celebrateReward(), 450);
+    }
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [reward.firstEver]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -89,12 +100,26 @@ export default function RewardCelebration({
           <X size={18} />
         </button>
 
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+        <div
+          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+            reward.firstEver
+              ? "bg-amber-100 text-amber-600"
+              : "bg-green-100 text-green-600"
+          }`}
+        >
           <PartyPopper size={30} />
         </div>
 
-        <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-green-600">
-          Reward Credited 🎉
+        <p
+          className={`mt-5 text-sm font-semibold uppercase tracking-wide ${
+            reward.firstEver
+              ? "text-amber-600"
+              : "text-green-600"
+          }`}
+        >
+          {reward.firstEver
+            ? "Your first earning! 🥇"
+            : "Reward Credited 🎉"}
         </p>
 
         <h2 className="mt-2 text-5xl font-extrabold tracking-tight text-slate-900">
@@ -102,9 +127,12 @@ export default function RewardCelebration({
         </h2>
 
         <p className="mt-3 text-sm text-slate-500">
-          {reward.description ??
-            providerLabel(reward.source)}{" "}
-          has been added to your wallet.
+          {reward.firstEver
+            ? "This is the first of many. Turn on your daily spin to start a streak and multiply every reward."
+            : `${
+                reward.description ??
+                providerLabel(reward.source)
+              } has been added to your wallet.`}
         </p>
 
         {/* Withdrawal progress */}

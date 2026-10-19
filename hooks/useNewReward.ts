@@ -10,6 +10,7 @@ export interface NewReward {
   description: string | null;
   source: string | null;
   created_at: string;
+  firstEver: boolean;
 }
 
 // Poll every 15s while the tab is open.
@@ -78,12 +79,24 @@ export function useNewReward() {
 
       localStorage.setItem(storageKey, data.id);
 
+      // Is this the user's very first wallet credit?
+      // A quick exact-count of completed credits is the
+      // most reliable signal (spins, surveys, dev rewards
+      // all funnel through type="credit").
+      const { count } = await supabase
+        .from("transactions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("type", "credit")
+        .eq("status", "completed");
+
       setReward({
         id: data.id,
         amount: Number(data.amount),
         description: data.description,
         source: data.source,
         created_at: data.created_at,
+        firstEver: (count ?? 0) <= 1,
       });
     }
 

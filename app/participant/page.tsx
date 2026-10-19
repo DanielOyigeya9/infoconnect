@@ -7,6 +7,7 @@ import DashboardLayout from "@/components/dashboard/dashboardlayout";
 import AnimatedAmount from "@/components/fx/AnimatedAmount";
 import RewardCelebration from "@/components/fx/RewardCelebration";
 import DailySpinTeaser from "@/components/rewards/DailySpinTeaser";
+import OnboardingChecklist from "@/components/onboarding/OnboardingChecklist";
 import { useNewReward } from "@/hooks/useNewReward";
 import {
   ClipboardList,
@@ -181,6 +182,9 @@ export default function ParticipantDashboard() {
           </div>
 
         </section>
+
+        {/* Get-started checklist (hides when complete) */}
+        <OnboardingChecklist />
 
         {/* Daily Spin hook */}
         <DailySpinTeaser />
