@@ -11,6 +11,11 @@ import {
   Zap,
 } from "lucide-react";
 import { useWithdrawalWindow } from "@/hooks/useWithdrawalWindow";
+import {
+  MIN_WITHDRAWAL,
+  FIRST_WITHDRAWAL_MIN,
+  money,
+} from "@/lib/withdrawals";
 
 // Final-call mode kicks in during the last 15
 // minutes of the window — pure urgency.
@@ -224,8 +229,9 @@ export default function WithdrawalWindowStatus() {
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 The next withdrawal window is
                 scheduled. Keep earning — aim for
-                the <span className="font-semibold text-slate-700">$10 minimum</span>{" "}
-                so you&apos;re ready.
+                the <span className="font-semibold text-slate-700">{money(MIN_WITHDRAWAL)} minimum</span>{" "}
+                (only {money(FIRST_WITHDRAWAL_MIN)} for your
+                first cash-out) so you&apos;re ready.
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -255,7 +261,10 @@ export default function WithdrawalWindowStatus() {
               </p>
 
               <p className="mt-3 text-sm font-semibold text-slate-700">
-                Minimum withdrawal: $10.00
+                Minimum withdrawal:{" "}
+                {money(MIN_WITHDRAWAL)}{" "}
+                ({money(FIRST_WITHDRAWAL_MIN)} for your
+                first cash-out)
               </p>
             </>
           )}

@@ -180,7 +180,8 @@ export default function TermsPage() {
 
                 <p className="mt-4">
                   Unless otherwise stated, the minimum withdrawal amount is
-                  $10.00.
+                  $5.00. A participant&apos;s first-ever withdrawal may be
+                  requested from as low as $3.00.
                 </p>
 
                 <p className="mt-4">

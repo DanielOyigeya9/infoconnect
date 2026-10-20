@@ -112,7 +112,8 @@ export default function Hero({ user, role }: HeroProps) {
             </span>
             <span className="inline-flex items-center gap-2">
               <Wallet size={17} className="text-blue-600" />
-              Withdraw from $10
+              Withdraw from $5 — first cash-out
+              just $3
             </span>
             <span className="inline-flex items-center gap-2">
               <Flame size={17} className="text-orange-500" />

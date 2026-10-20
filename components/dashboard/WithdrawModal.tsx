@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { toast } from "react-hot-toast";
 import {
+  useMinWithdrawal,
+} from "@/hooks/useMinWithdrawal";
+import {
+  MIN_WITHDRAWAL,
+  FIRST_WITHDRAWAL_MIN,
+  money,
+} from "@/lib/withdrawals";
+import {
   X,
   Phone,
   ShieldCheck,
@@ -65,6 +73,12 @@ export default function WithdrawModal({
     countries[0];
 
   const numericAmount = Number(amount);
+
+  // $3 for a first-ever cash-out, $5 after.
+  const {
+    min: minWithdrawal,
+    isFirstWithdrawal,
+  } = useMinWithdrawal();
 
   /*
    * ============================================
@@ -261,9 +275,13 @@ export default function WithdrawModal({
       return false;
     }
 
-    if (numericAmount < 10) {
+    if (numericAmount < minWithdrawal) {
       toast.error(
-        "The minimum withdrawal is $10.00."
+        `The minimum withdrawal is ${money(minWithdrawal)}${
+          isFirstWithdrawal
+            ? " — discounted for your first cash-out!"
+            : ""
+        }`
       );
 
       return false;
@@ -601,8 +619,18 @@ export default function WithdrawModal({
           </p>
 
           <p className="mt-2 text-xs text-slate-400">
-            Minimum withdrawal: $10.00
+            Minimum withdrawal:{" "}
+            {money(minWithdrawal)}
           </p>
+
+          {isFirstWithdrawal && (
+            <p className="mt-2 inline-flex rounded-full bg-green-500/15 px-3 py-1 text-xs font-bold text-green-400">
+              🎉 First cash-out deal: only{" "}
+              {money(FIRST_WITHDRAWAL_MIN)}
+              {" "}
+              (normally {money(MIN_WITHDRAWAL)})
+            </p>
+          )}
         </div>
 
         {/* Crypto Information */}
@@ -680,7 +708,7 @@ export default function WithdrawModal({
               <input
                 id="withdrawal-amount"
                 type="number"
-                min="10"
+                min={minWithdrawal}
                 max={balance}
                 step="0.01"
                 value={amount}
@@ -691,7 +719,7 @@ export default function WithdrawModal({
                 }
                 disabled={loading}
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
-                placeholder="10.00"
+                placeholder={minWithdrawal.toFixed(2)}
               />
             </div>
 

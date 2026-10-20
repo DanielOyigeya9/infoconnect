@@ -9,6 +9,7 @@ import AnimatedAmount from "@/components/fx/AnimatedAmount";
 import RewardCelebration from "@/components/fx/RewardCelebration";
 import DailySpinTeaser from "@/components/rewards/DailySpinTeaser";
 import OnboardingChecklist from "@/components/onboarding/OnboardingChecklist";
+import WhatsAppJoinCard from "@/components/dashboard/WhatsAppJoinCard";
 import { useNewReward } from "@/hooks/useNewReward";
 import {
   ClipboardList,
@@ -22,6 +23,8 @@ import {
 } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
 import { useWallet } from "@/hooks/useWallet";
+import { useMinWithdrawal } from "@/hooks/useMinWithdrawal";
+import { money } from "@/lib/withdrawals";
 
 export default function ParticipantDashboard() {
   const { user } = useUser();
@@ -56,6 +59,12 @@ export default function ParticipantDashboard() {
 
   const lifetime =
     Number(wallet?.lifetime_earnings ?? 0);
+
+  // $3 for a first-ever cash-out, $5 after.
+  const {
+    min: minWithdrawal,
+    isFirstWithdrawal,
+  } = useMinWithdrawal();
 
   return (
     <DashboardLayout>
@@ -118,7 +127,20 @@ export default function ParticipantDashboard() {
                 </div>
 
                 <p className="mt-3 text-xs text-slate-400">
-                  Minimum withdrawal: $10.00
+                  {balance < minWithdrawal ? (
+                    <>
+                      Only{" "}
+                      <span className="font-bold text-cyan-300">
+                        {money(minWithdrawal - balance)}
+                      </span>{" "}
+                      away from{" "}
+                      {isFirstWithdrawal
+                        ? `your first cash-out (${money(minWithdrawal)})`
+                        : `cashing out (${money(minWithdrawal)})`}
+                    </>
+                  ) : (
+                    `Minimum withdrawal: ${money(minWithdrawal)}`
+                  )}
                 </p>
 
               </div>
@@ -172,11 +194,13 @@ export default function ParticipantDashboard() {
 
             <div className="col-span-2 p-5 sm:col-span-1">
               <p className="text-xs text-slate-400">
-                Withdrawal Minimum
+                {isFirstWithdrawal
+                  ? "First Cash-out"
+                  : "Withdrawal Minimum"}
               </p>
 
               <p className="mt-1 text-lg font-bold">
-                $10.00
+                {money(minWithdrawal)}
               </p>
             </div>
 
@@ -186,6 +210,9 @@ export default function ParticipantDashboard() {
 
         {/* Get-started checklist (hides when complete) */}
         <OnboardingChecklist />
+
+        {/* Join our WhatsApp community (verified, pays $0.20) */}
+        <WhatsAppJoinCard />
 
         {/* Daily Spin hook */}
         <DailySpinTeaser />
@@ -382,7 +409,7 @@ export default function ParticipantDashboard() {
               <div className="mt-3 flex flex-wrap items-center gap-3">
 
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                  Minimum: $10.00
+                  Minimum: {money(minWithdrawal)}
                 </span>
 
                 <Link

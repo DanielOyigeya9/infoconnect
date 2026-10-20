@@ -5,14 +5,14 @@ import Link from "next/link";
 import { PartyPopper, X } from "lucide-react";
 import { celebrateReward } from "@/lib/fx/confetti";
 import type { NewReward } from "@/hooks/useNewReward";
+import { useMinWithdrawal } from "@/hooks/useMinWithdrawal";
+import { money } from "@/lib/withdrawals";
 
 interface RewardCelebrationProps {
   reward: NewReward;
   balance: number;
   onClose: () => void;
 }
-
-const WITHDRAWAL_MINIMUM = 10;
 
 function providerLabel(source: string | null) {
   if (!source) return "OPINIX Reward";
@@ -30,8 +30,8 @@ function providerLabel(source: string | null) {
 // -----------------------------------------
 // Full-screen celebration shown the moment a
 // new credit lands in the wallet. Confetti +
-// amount + progress toward the $10 minimum,
-// then pushes the user back into earning.
+// amount + progress toward the withdrawal
+// minimum, then pushes the user back into earning.
 // -----------------------------------------
 
 export default function RewardCelebration({
@@ -39,6 +39,12 @@ export default function RewardCelebration({
   balance,
   onClose,
 }: RewardCelebrationProps) {
+  // $3 for a first-ever cash-out, $5 after.
+  const {
+    min: withdrawalMinimum,
+    isFirstWithdrawal,
+  } = useMinWithdrawal();
+
   useEffect(() => {
     celebrateReward();
 
@@ -69,12 +75,12 @@ export default function RewardCelebration({
   }, [onClose]);
 
   const progress = Math.min(
-    (balance / WITHDRAWAL_MINIMUM) * 100,
+    (balance / withdrawalMinimum) * 100,
     100
   );
 
   const remaining = Math.max(
-    WITHDRAWAL_MINIMUM - balance,
+    withdrawalMinimum - balance,
     0
   );
 
@@ -158,13 +164,19 @@ export default function RewardCelebration({
                 <span className="font-bold text-green-600">
                   ${remaining.toFixed(2)}
                 </span>{" "}
-                away from the $10 withdrawal
-                minimum. Keep going!
+                away from the{" "}
+                {money(withdrawalMinimum)}{" "}
+                {isFirstWithdrawal
+                  ? "first cash-out"
+                  : "withdrawal minimum"}
+                . Keep going!
               </>
             ) : (
               <span className="font-semibold text-green-600">
-                You&apos;ve passed the $10 minimum —
-                you can withdraw when the window opens.
+                You&apos;ve passed the{" "}
+                {money(withdrawalMinimum)}{" "}
+                minimum — you can withdraw when the
+                window opens.
               </span>
             )}
           </p>

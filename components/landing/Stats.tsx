@@ -1,5 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { admin } from "@/lib/supabase/admin";
+import {
+  MIN_WITHDRAWAL,
+  FIRST_WITHDRAWAL_MIN,
+  money,
+} from "@/lib/withdrawals";
 
 // -----------------------------------------
 // Truthful landing stats — pulled live from
@@ -33,8 +38,8 @@ export default async function Stats() {
       label: "Members earning with us",
     },
     {
-      value: "$10",
-      label: "Minimum cash-out",
+      value: money(MIN_WITHDRAWAL),
+      label: `Cash-out minimum (${money(FIRST_WITHDRAWAL_MIN)} first time)`,
     },
   ];
 

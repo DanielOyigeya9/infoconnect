@@ -12,6 +12,11 @@ import RewardCelebration from "@/components/fx/RewardCelebration";
 
 import { useWallet } from "@/hooks/useWallet";
 import { useNewReward } from "@/hooks/useNewReward";
+import { useMinWithdrawal } from "@/hooks/useMinWithdrawal";
+import {
+  MIN_WITHDRAWAL,
+  money,
+} from "@/lib/withdrawals";
 
 import {
   Wallet,
@@ -61,7 +66,14 @@ export default function WalletPage() {
   const pending = Number(wallet?.pending ?? 0);
   const lifetime = Number(wallet?.lifetime_earnings ?? 0);
 
-  const canWithdraw = balance >= 10;
+  // $3 for a first-ever cash-out, $5 after.
+  const {
+    min: minWithdrawal,
+    isFirstWithdrawal,
+  } = useMinWithdrawal();
+
+  const canWithdraw =
+    balance >= minWithdrawal;
 
   async function loadWithdrawalSettings() {
     const { data, error } = await supabase
@@ -304,7 +316,8 @@ export default function WalletPage() {
                     </p>
 
                     <p className="mt-2 text-sm font-medium text-slate-700">
-                      Minimum withdrawal: $10.00
+                      Minimum withdrawal:{" "}
+                      {money(minWithdrawal)}
                     </p>
                   </>
                 )}
@@ -316,7 +329,8 @@ export default function WalletPage() {
             {withdrawalIsOpen &&
               !canWithdraw && (
                 <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-700">
-                  Your balance is below the $10 minimum.
+                  Your balance is below the{" "}
+                  {money(minWithdrawal)} minimum.
                 </div>
               )}
 
@@ -356,7 +370,9 @@ export default function WalletPage() {
               </p>
 
               <p className="mt-3 text-sm text-slate-400">
-                Minimum withdrawal: $10.00
+                {isFirstWithdrawal
+                  ? `First cash-out deal: withdraw from just ${money(minWithdrawal)}.`
+                  : `Minimum withdrawal: ${money(minWithdrawal)}`}
               </p>
 
             </div>
@@ -387,11 +403,53 @@ export default function WalletPage() {
               {!withdrawalIsOpen
                 ? "Withdrawals Closed"
                 : !canWithdraw
-                ? "Minimum $10 Required"
+                ? `Minimum ${money(minWithdrawal)} Required`
                 : "Withdraw Funds"}
             </button>
 
           </div>
+
+          {/* Cash-out nudge: turn the minimum
+              from a wall into a visible goal. */}
+          {balance < minWithdrawal && (
+            <div className="mt-6 border-t border-slate-800 pt-5">
+
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
+                <span>
+                  {isFirstWithdrawal
+                    ? "First cash-out progress"
+                    : "Cash-out progress"}
+                </span>
+
+                <span className="text-slate-300">
+                  {money(balance)} /{" "}
+                  {money(minWithdrawal)}
+                </span>
+              </div>
+
+              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-700"
+                  style={{
+                    width: `${Math.min(
+                      (balance / minWithdrawal) * 100,
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+
+              <p className="mt-3 text-sm text-slate-300">
+                You&apos;re only{" "}
+                <span className="font-bold text-cyan-300">
+                  {money(minWithdrawal - balance)}
+                </span>{" "}
+                away{isFirstWithdrawal ? " from your first payout" : " from cashing out"} —
+                one survey or a daily spin does it.
+              </p>
+
+            </div>
+          )}
 
         </section>
         <WithdrawalWindowStatus />
@@ -450,14 +508,18 @@ export default function WalletPage() {
 
                 <p>
                   You can see the withdrawal window status even
-                  if your balance is below $10.
+                  if your balance is below{" "}
+                  {money(MIN_WITHDRAWAL)}.
                 </p>
 
                 <p>
                   Your balance must be at least
                   <span className="font-semibold text-slate-700">
-                    {" "} $10.00
+                    {" "} {money(minWithdrawal)}
                   </span>
+                  {isFirstWithdrawal
+                    ? " for your first cash-out" 
+                    : ""}
                   {" "}before you can submit a withdrawal.
                 </p>
 
