@@ -5,6 +5,16 @@ import { SupabaseClient } from "@supabase/supabase-js";
 // forever (enforced by the fixed transaction id below).
 export const REFERRAL_BONUS = 0.5;
 
+// Paid when an admin verifies a user is inside the
+// OPINIX WhatsApp community (dashboard join card).
+// One time per user, forever.
+export const WHATSAPP_JOIN_REWARD = 0.2;
+
+// The one official group invite link. Keep in sync
+// with components/landing/Community.tsx.
+export const WHATSAPP_GROUP_LINK =
+  "https://chat.whatsapp.com/FGvjEeTws82DAC6ww4m0Cu";
+
 interface CreditUserParams {
   supabase: SupabaseClient;
   userId: string;

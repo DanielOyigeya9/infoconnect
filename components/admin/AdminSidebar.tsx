@@ -13,6 +13,7 @@ import {
   CreditCard,
   BarChart3,
   Settings,
+  MessageCircle,
   X,
   Icon,
 } from "lucide-react";
@@ -62,6 +63,11 @@ const links = [
     name: "Payments",
     href: "/admin/payments",
     icon: CreditCard,
+  },
+  {
+    name: "WhatsApp Joins",
+    href: "/admin/whatsapp-joins",
+    icon: MessageCircle,
   },
   {
     name: "Analytics",
