@@ -86,6 +86,53 @@ export default async function ResponseDetailsPage({
       {}
     ) ?? {};
 
+  //--------------------------------------------------
+  // Options — choice questions store the option ID,
+  // so map id -> text to show the real answer here
+  // (mirrors the CSV export logic).
+  //--------------------------------------------------
+
+  const questionIds =
+    questions?.map((q: any) => q.id) ?? [];
+
+  const { data: options } =
+    questionIds.length > 0
+      ? await supabase
+          .from("survey_options")
+          .select("id,option_text")
+          .in("question_id", questionIds)
+      : { data: [] };
+
+  const optionText = new Map<string, string>();
+
+  options?.forEach((option: any) => {
+    optionText.set(option.id, option.option_text);
+  });
+
+  // Resolve a stored answer (may be an option id, a
+  // JSON array of ids, or free text) into display text.
+  function displayAnswer(question: any, raw: string) {
+    if (question.type === "radio" || question.type === "select") {
+      return optionText.get(raw) ?? raw;
+    }
+
+    if (question.type === "checkbox") {
+      try {
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((id: string) => optionText.get(id) ?? id)
+            .join(", ");
+        }
+      } catch {
+        // Not JSON — fall through to plain text.
+      }
+    }
+
+    return raw;
+  }
+
   return (
     <div className="space-y-8">
 
@@ -235,59 +282,14 @@ export default async function ResponseDetailsPage({
 
                   {answerMap[question.id] ? (
 
-                    (() => {
+                    <p className="whitespace-pre-wrap break-words text-slate-700">
 
-                      let value = answerMap[question.id];
+                      {displayAnswer(
+                        question,
+                        answerMap[question.id]
+                      )}
 
-                      // Try to render JSON arrays nicely
-                      try {
-
-                        const parsed = JSON.parse(value);
-
-                        if (Array.isArray(parsed)) {
-
-                          return (
-
-                            <ul className="list-disc space-y-1 pl-5">
-
-                              {parsed.map(
-                                (
-                                  item: string,
-                                  i: number
-                                ) => (
-
-                                  <li key={i}>
-
-                                    {item}
-
-                                  </li>
-
-                                )
-                              )}
-
-                            </ul>
-
-                          );
-
-                        }
-
-                      } catch {
-
-                        // Not JSON, render as plain text
-
-                      }
-
-                      return (
-
-                        <p className="whitespace-pre-wrap break-words text-slate-700">
-
-                          {value}
-
-                        </p>
-
-                      );
-
-                    })()
+                    </p>
 
                   ) : (
 
