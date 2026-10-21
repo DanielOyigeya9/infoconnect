@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 
 import { supabase } from "@/lib/supabase/client";
+import { trackCompleteRegistration } from "@/lib/analytics";
 
 import AuthLayout from "@/components/auth/AuthLayout";
 import AuthCard from "@/components/auth/AuthCard";
@@ -77,6 +78,9 @@ export default function SignupPage() {
     }
 
     console.log(data);
+
+    // Conversion event for paid campaigns (TikTok Pixel).
+    trackCompleteRegistration();
 
     toast.success(
       "Account created successfully!"

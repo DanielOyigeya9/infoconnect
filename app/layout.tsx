@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script"; // 1. Imported the Next.js Script component
+import TikTokPixel from "@/components/analytics/TikTokPixel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -81,6 +82,9 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+
+        {/* TikTok Pixel (no-op until NEXT_PUBLIC_TIKTOK_PIXEL_ID is set) */}
+        <TikTokPixel />
 
         <Toaster
           position="top-right"
