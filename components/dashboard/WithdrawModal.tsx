@@ -9,6 +9,8 @@ import {
 import {
   MIN_WITHDRAWAL,
   FIRST_WITHDRAWAL_MIN,
+  FAST_PAYOUT_MAX,
+  isFastPayout,
   money,
 } from "@/lib/withdrawals";
 import {
@@ -79,6 +81,14 @@ export default function WithdrawModal({
     min: minWithdrawal,
     isFirstWithdrawal,
   } = useMinWithdrawal();
+
+  // Fast tier: a cash-out of $5 or less can be
+  // requested even while the payout window is closed.
+  const isSmallCashOut = isFastPayout(numericAmount);
+
+  // Submittable when the window is open, or when the
+  // amount qualifies for a same-day small cash-out.
+  const canSubmit = withdrawalsOpen || isSmallCashOut;
 
   /*
    * ============================================
@@ -248,9 +258,9 @@ export default function WithdrawModal({
    */
 
   function validate() {
-    if (!withdrawalsOpen) {
+    if (!withdrawalsOpen && !isFastPayout(numericAmount)) {
       toast.error(
-        "Withdrawals are currently closed. Please try again when the withdrawal window opens."
+        `The withdrawal window is closed. Cash-outs of ${money(FAST_PAYOUT_MAX)} or less are available any time.`
       );
 
       return false;
@@ -411,9 +421,9 @@ export default function WithdrawModal({
       const windowIsOpen =
         await checkWithdrawalWindow();
 
-      if (!windowIsOpen) {
+      if (!windowIsOpen && !isFastPayout(numericAmount)) {
         toast.error(
-          "The withdrawal window is currently closed."
+          `The withdrawal window is closed. Cash-outs of ${money(FAST_PAYOUT_MAX)} or less are available any time.`
         );
 
         return;
@@ -479,7 +489,9 @@ export default function WithdrawModal({
        */
 
       toast.success(
-        "Crypto withdrawal request submitted successfully."
+        isFastPayout(numericAmount) && !withdrawalsOpen
+          ? "⚡ Small cash-out submitted — queued for same-day payment!"
+          : "Crypto withdrawal request submitted successfully."
       );
 
       onSuccess();
@@ -598,9 +610,12 @@ export default function WithdrawModal({
               {!checkingWindow &&
                 !withdrawalsOpen && (
                   <p className="mt-1 text-xs leading-5 text-slate-600">
-                    Withdrawal requests can only
-                    be submitted during the scheduled
-                    withdrawal window.
+                    The payout window is closed, but{" "}
+                    <span className="font-semibold text-slate-800">
+                      cash-outs of {money(FAST_PAYOUT_MAX)}{" "}
+                      or less are available any time
+                    </span>{" "}
+                    and queued for same-day payment.
                   </p>
                 )}
             </div>
@@ -683,13 +698,7 @@ export default function WithdrawModal({
 
         {/* Form */}
 
-        <div
-          className={`mt-6 space-y-5 ${
-            !withdrawalsOpen
-              ? "pointer-events-none opacity-50"
-              : ""
-          }`}
-        >
+        <div className="mt-6 space-y-5">
           {/* Amount */}
 
           <div>
@@ -727,6 +736,25 @@ export default function WithdrawModal({
               Available balance: $
               {balance.toFixed(2)}
             </p>
+
+            {isSmallCashOut && (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">
+                ⚡ Same-day cash-out — under
+                {" "}
+                {money(FAST_PAYOUT_MAX)}
+              </p>
+            )}
+
+            {!checkingWindow &&
+              !withdrawalsOpen &&
+              !isSmallCashOut && (
+                <p className="mt-2 text-xs font-medium text-orange-600">
+                  Window closed — enter
+                  {" "}
+                  {money(FAST_PAYOUT_MAX)}{" "}
+                  or less to cash out today.
+                </p>
+              )}
           </div>
 
           {/* Country */}
@@ -903,7 +931,7 @@ export default function WithdrawModal({
             disabled={
               loading ||
               checkingWindow ||
-              !withdrawalsOpen
+              !canSubmit
             }
             onClick={handleWithdraw}
             className="w-full rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
@@ -912,9 +940,11 @@ export default function WithdrawModal({
               ? "Submitting..."
               : checkingWindow
               ? "Checking..."
-              : !withdrawalsOpen
-              ? "Withdrawals Closed"
-              : "Submit Withdrawal"}
+              : withdrawalsOpen
+              ? "Submit Withdrawal"
+              : isSmallCashOut
+              ? "Submit — Same-Day"
+              : "Withdrawals Closed"}
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import WithdrawalWindowControl from "@/components/admin/WithdrawalWindowControl";
+import { FAST_PAYOUT_MAX } from "@/lib/withdrawals";
 
 export default async function PaymentsPage() {
   const supabase = await createClient();
@@ -141,7 +142,16 @@ export default async function PaymentsPage() {
                 </td>
 
                 <td className="px-6 py-4 font-semibold">
-                  ${Number(payment.amount).toFixed(2)}
+                  <div className="flex items-center gap-2">
+                    ${Number(payment.amount).toFixed(2)}
+
+                    {Number(payment.amount) <=
+                      FAST_PAYOUT_MAX && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">
+                        ⚡ Same-day
+                      </span>
+                    )}
+                  </div>
                 </td>
 
                 <td className="px-6 py-4">

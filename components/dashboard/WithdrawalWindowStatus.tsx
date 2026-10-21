@@ -14,6 +14,7 @@ import { useWithdrawalWindow } from "@/hooks/useWithdrawalWindow";
 import {
   MIN_WITHDRAWAL,
   FIRST_WITHDRAWAL_MIN,
+  FAST_PAYOUT_MAX,
   money,
 } from "@/lib/withdrawals";
 
@@ -254,11 +255,21 @@ export default function WithdrawalWindowStatus() {
           ) : (
             <>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Withdrawals are currently closed.
-                The OPINIX team will open the
-                withdrawal window during the scheduled
-                withdrawal period.
+                The batched payout window is closed, so
+                larger withdrawals wait for the next
+                scheduled period.
               </p>
+
+              <div className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2">
+                <Zap size={16} className="shrink-0 text-amber-600" />
+
+                <p className="text-sm font-semibold text-amber-700">
+                  But cash-outs of{" "}
+                  {money(FAST_PAYOUT_MAX)}{" "}
+                  or less are available any time —
+                  same-day.
+                </p>
+              </div>
 
               <p className="mt-3 text-sm font-semibold text-slate-700">
                 Minimum withdrawal:{" "}

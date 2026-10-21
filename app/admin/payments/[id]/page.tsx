@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PaymentActions from "@/components/admin/PaymentActions";
+import { FAST_PAYOUT_MAX } from "@/lib/withdrawals";
 
 interface PageProps {
   params: Promise<{
@@ -97,6 +98,25 @@ export default async function PaymentDetailsPage({
         </p>
 
       </div>
+
+      {/* Fast-payout tier callout */}
+
+      {Number(payment.amount) <= FAST_PAYOUT_MAX && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+
+          <h2 className="font-bold text-amber-800">
+            ⚡ Same-day cash-out
+          </h2>
+
+          <p className="mt-1 text-sm leading-6 text-amber-700">
+            This request is ${FAST_PAYOUT_MAX.toFixed(2)}{" "}
+            or less, so it skipped the payout window.
+            Verify and pay it today — fast small payouts
+            are what turn new users into believers.
+          </p>
+
+        </div>
+      )}
 
       {/* Main Grid */}
 
