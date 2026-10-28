@@ -5,5 +5,3 @@ Disallow: /participant/
 Disallow: /admin/
 Disallow: /auth/
 Disallow: /api/
-
-Sitemap: https://opinix.xyz/sitemap.xml
